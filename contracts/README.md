@@ -18,7 +18,7 @@ A curator can promise a narrow tick corridor, a concentration limit, a risk leve
 | **Bond** | Curator locks USDC before depositors can enter. Each epoch, `settle()` checks whether the vault beat a risk-adjusted pace line. If behind, the bond pays out directly to depositors. Deficit carries forward — the curator cannot reset. |
 | **Band Monitor** | `afterSwap` checks whether the pool tick has drifted outside the active mandate range. When it does, `BandLeft` fires. Reactive Network delivers an `enforce()` callback cross-chain within seconds — no keeper bot required. |
 
-This is what the theme "Active Management and Curated Liquidity" actually demands: not just curation, but **verified, enforced, bond-backed curation**.
+This is what the theme "Active Management and Curated Liquidity" actually demands: not just curation, but **verified, enforced, bond-backed curation**. 
 
 ---
 
