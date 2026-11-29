@@ -452,6 +452,259 @@ contract CadraHookTest is Test, Deployers {
         assertGt(bal1After, bal1Before, "token1 payout expected");
     }
 
+    // ==========================================
+    //            OWNERSHIP TRANSFER
+    // ==========================================
+
+    function test_transferOwnership_twoStep() public {
+        address newOwner = makeAddr("newOwner");
+        hook.transferOwnership(newOwner);
+        // Not yet owner
+        assertEq(hook.owner(), address(this));
+        vm.prank(newOwner);
+        hook.acceptOwnership();
+        assertEq(hook.owner(), newOwner);
+    }
+
+    function test_transferOwnership_revertIfNotOwner() public {
+        vm.prank(follower);
+        vm.expectRevert(CadraHook.OnlyOwner.selector);
+        hook.transferOwnership(follower);
+    }
+
+    function test_transferOwnership_revertIfZeroAddress() public {
+        vm.expectRevert(CadraHook.ZeroAddress.selector);
+        hook.transferOwnership(address(0));
+    }
+
+    function test_acceptOwnership_revertIfNotPendingOwner() public {
+        address newOwner = makeAddr("newOwner");
+        hook.transferOwnership(newOwner);
+        vm.prank(follower);
+        vm.expectRevert(CadraHook.NotPendingOwner.selector);
+        hook.acceptOwnership();
+    }
+
+    // ==========================================
+    //            BOND WITHDRAW & CLOSE VAULT
+    // ==========================================
+
+    function test_withdrawBond_success() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 2000 ether);
+
+        // Cooldown must pass
+        vm.warp(block.timestamp + 1 days + 1);
+
+        uint256 bondBefore = hook.getVault(vaultId).bond;
+        uint256 balBefore = MockERC20(Currency.unwrap(currency1)).balanceOf(curator);
+
+        // Withdraw 500 — well above what's needed for required bond
+        vm.prank(curator);
+        hook.withdrawBond(vaultId, 500 ether);
+
+        assertEq(hook.getVault(vaultId).bond, bondBefore - 500 ether);
+        assertEq(MockERC20(Currency.unwrap(currency1)).balanceOf(curator), balBefore + 500 ether);
+    }
+
+    function test_withdrawBond_revertIfNotCurator() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 2000 ether);
+        vm.warp(block.timestamp + 1 days + 1);
+        vm.prank(follower);
+        vm.expectRevert(CadraHook.OnlyCurator.selector);
+        hook.withdrawBond(vaultId, 100 ether);
+    }
+
+    function test_withdrawBond_revertIfCooldownActive() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 2000 ether);
+        // Do NOT warp — still within cooldown
+        vm.prank(curator);
+        vm.expectRevert(CadraHook.CooldownActive.selector);
+        hook.withdrawBond(vaultId, 100 ether);
+    }
+
+    function test_withdrawBond_revertIfInsufficientBond() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        // Deposit to create TVL so the required bond floor is non-trivial
+        vm.prank(follower);
+        hook.deposit(vaultId, 0, 1000 ether);
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        vm.warp(block.timestamp + 1 days + 1);
+        // Try to withdraw almost everything — would breach requiredBond
+        vm.prank(curator);
+        vm.expectRevert(CadraHook.InsufficientBond.selector);
+        hook.withdrawBond(vaultId, 999 ether);
+    }
+
+    function test_closeVault_preventsDeposit() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+
+        vm.prank(curator);
+        hook.closeVault(vaultId);
+
+        // epochStart is set to max → isClosed returns true → deposit reverts
+        vm.prank(follower);
+        vm.expectRevert(CadraHook.VaultFrozen.selector);
+        hook.deposit(vaultId, 0, 100 ether);
+    }
+
+    function test_closeVault_processesExistingWithdrawQueue() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.postBond(vaultId, 10_000 ether);
+
+        vm.prank(follower);
+        hook.deposit(vaultId, 0, 1000 ether);
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        uint256 shares = hook.vaultFollowerShares(vaultId, follower);
+        vm.prank(follower);
+        hook.requestWithdraw(vaultId, shares);
+
+        uint256 balBefore = MockERC20(Currency.unwrap(currency1)).balanceOf(follower);
+        vm.prank(curator);
+        hook.closeVault(vaultId);
+
+        // Withdraw queue is processed on close
+        assertGt(MockERC20(Currency.unwrap(currency1)).balanceOf(follower), balBefore);
+    }
+
+    // ==========================================
+    //            REBALANCE SUCCESS PATH
+    // ==========================================
+
+
+    function test_rebalance_revertIfClosedVault() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.closeVault(vaultId);
+
+        Range[] memory ranges = new Range[](1);
+        ranges[0] = Range({tickLower: -600, tickUpper: 600, liquidity: 100});
+
+        vm.prank(curator);
+        vm.expectRevert(CadraHook.VaultFrozen.selector);
+        hook.rebalance(vaultId, ranges);
+    }
+
+    // ==========================================
+    //            ENFORCE FREEZE PATH
+    // ==========================================
+
+    function test_enforce_returnsFalse_whenNoShortfall() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        // No deposits → vaultVal == 0 == paceVal; vaultVal >= paceVal → returns false
+        bool result = hook.enforce(vaultId);
+        assertFalse(result);
+    }
+
+    function test_enforce_returnsFalse_onClosedVault() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.closeVault(vaultId);
+        bool result = hook.enforce(vaultId);
+        assertFalse(result);
+    }
+
+    // ==========================================
+    //            FEE SHARE MINTING
+    // ==========================================
+
+    function test_settle_mints_fee_shares_when_ahead() public {
+        // paceVal = 2*L*sqrtPrice/2^95. If sqrtPrice drops, paceVal drops below idle1 (unchanged).
+        // Strategy: deposit → settle epoch 1 (benchmark set) → big downward swap → warp epoch 2 →
+        // TWAP catches up to low price → paceVal ≈ 0 → vaultVal (idle1) >> paceVal → ahead → fee shares.
+        address treasury = makeAddr("treasury");
+        hook.setProtocolTreasury(treasury);
+
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.postBond(vaultId, 20_000 ether);
+
+        vm.prank(follower);
+        hook.deposit(vaultId, 0, 2000 ether);
+
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        // Push sqrtPrice to minimum (token0 floods market → price of token0 in token1 collapses).
+        // Deposit check runs before the swap, so deposit above is unaffected.
+        MockERC20(Currency.unwrap(currency0)).mint(address(this), 1000 ether);
+        MockERC20(Currency.unwrap(currency0)).approve(address(swapRouter), type(uint256).max);
+        // Limit to tick -500 so TWAP stays safe for re-benchmarking (avoids PaceLiquidityOverflow).
+        swapRouter.swap(
+            poolKey,
+            SwapParams({
+                zeroForOne: true,
+                amountSpecified: -1 ether,
+                sqrtPriceLimitX96: TickMath.getSqrtPriceAtTick(-500)
+            }),
+            PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false}),
+            ""
+        );
+
+        // Warp to epoch 2 end (>> 300s TWAP window). TWAP catches up to post-swap spot.
+        // Spot deviation at settlement ≈ 0. paceVal = startValue*(sqrtNew/sqrtOld) < 2000 ether.
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        uint256 curatorShares = hook.vaultFollowerShares(vaultId, curator);
+        assertGt(curatorShares, 0, "curator must receive fee shares when vault is ahead of pace");
+
+        uint256 treasuryShares = hook.vaultFollowerShares(vaultId, treasury);
+        assertGt(treasuryShares, 0, "treasury must receive protocol shares");
+    }
+
+    // ==========================================
+    //            WITHDRAW QUEUE WITH POSITIONS
+    // ==========================================
+
+    function test_settle_bond_payout_when_behind() public {
+        // paceVal = 2*L*sqrtPrice/2^95. If sqrtPrice rises, paceVal > idle1 (unchanged) → behind.
+        // Bond pays the shortfall → vaultIdle1 increases, v.bond decreases.
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.postBond(vaultId, 20_000 ether);
+
+        vm.prank(follower);
+        hook.deposit(vaultId, 0, 2000 ether);
+
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        uint256 bondAfterEpoch1 = hook.getVault(vaultId).bond;
+
+        // Push sqrtPrice to maximum (token1 floods market → price of token0 in token1 surges).
+        MockERC20(Currency.unwrap(currency1)).mint(address(this), 10_000 ether);
+        MockERC20(Currency.unwrap(currency1)).approve(address(swapRouter), type(uint256).max);
+        swapRouter.swap(
+            poolKey,
+            SwapParams({zeroForOne: false, amountSpecified: -1000 ether, sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1}),
+            PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false}),
+            ""
+        );
+
+        // Warp to epoch 2 end. TWAP catches up. paceVal >> idle1 → behind → bond payout.
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        assertLt(hook.getVault(vaultId).bond, bondAfterEpoch1, "bond must decrease after paying shortfall");
+    }
+
+
     event EpochReady(uint256 indexed vaultId, uint256 epoch);
 
     function test_signalEpochReady_emits_when_epoch_ended() public {
@@ -523,5 +776,67 @@ contract CadraHookTest is Test, Deployers {
         // Now settlement must succeed using TWAP fallback (no revert)
         hook.settle(vaultId);
         assertEq(hook.getVault(vaultId).epoch, 2);
+    }
+
+    function test_rebalance_success_with_idle_funds() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.postBond(vaultId, 10_000 ether);
+
+        // Follower deposits token1 so the vault has idle funds
+        vm.prank(follower);
+        hook.deposit(vaultId, 0, 1000 ether);
+
+        // Settle epoch 1 to move pending -> idle
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        uint256 idleBefore = hook.vaultIdle1(vaultId);
+        assertTrue(idleBefore > 0, "should have idle1 after epoch settlement");
+
+        // Curator deploys a range entirely below current tick (requires only token1)
+        Range[] memory ranges = new Range[](1);
+        ranges[0] = Range({tickLower: -1200, tickUpper: -120, liquidity: 1e15});
+
+        vm.prank(curator);
+        hook.rebalance(vaultId, ranges);
+
+        // After rebalance, idle1 must be reduced (liquidity deployed)
+        uint256 idleAfter = hook.vaultIdle1(vaultId);
+        assertTrue(idleAfter < idleBefore, "rebalance should deploy liquidity and reduce idle1");
+    }
+
+    function test_withdraw_unwinds_active_positions() public {
+        vm.prank(curator);
+        uint256 vaultId = hook.createVault(poolKey, 2000, defaultMandate, 1000 ether);
+        vm.prank(curator);
+        hook.postBond(vaultId, 10_000 ether);
+
+        vm.prank(follower);
+        hook.deposit(vaultId, 0, 1000 ether);
+
+        // Settle epoch 1 to move pending -> idle, benchmark set
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        // Curator deploys a range entirely below tick 0 (needs only token1)
+        Range[] memory ranges = new Range[](1);
+        ranges[0] = Range({tickLower: -1200, tickUpper: -120, liquidity: 1e15});
+        vm.prank(curator);
+        hook.rebalance(vaultId, ranges);
+
+        // Follower queues full withdrawal
+        uint256 followerShares = hook.vaultFollowerShares(vaultId, follower);
+        vm.prank(follower);
+        hook.requestWithdraw(vaultId, followerShares);
+
+        // Settle epoch 2: hook unwinds positions and pays out
+        vm.warp(hook.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook.settle(vaultId);
+
+        // Follower should have received token1 back
+        uint256 balance = MockERC20(Currency.unwrap(currency1)).balanceOf(follower);
+        assertTrue(balance > 0, "follower should receive token1 on withdrawal");
     }
 }

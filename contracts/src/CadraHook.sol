@@ -104,7 +104,6 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
     );
     event EpochReady(uint256 indexed vaultId, uint256 epoch);
     event ProtocolTreasuryUpdated(address indexed oldTreasury, address indexed newTreasury);
-    event ProtocolFeeBpsUpdated(uint16 oldBps, uint16 newBps);
 
     // Errors
     error OnlyOwner();
@@ -249,7 +248,6 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
         if (_newFeeBps > 500) revert ProtocolFeeTooHigh();
         pendingProtocolFeeBps = _newFeeBps;
         hasPendingProtocolFee = true;
-        emit ProtocolFeeBpsUpdated(protocolFeeBps, _newFeeBps);
     }
 
     /// @notice Step 1 of two-step ownership transfer — sets the pending owner.
@@ -777,6 +775,7 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
         } else if (deltaAmt < 0) {
             uint256 payAmt = uint256(int256(-deltaAmt));
             if (currentIdle < payAmt) revert InsufficientIdle();
+            poolManager.sync(currency);
             IERC20(Currency.unwrap(currency)).safeTransfer(address(poolManager), payAmt);
             poolManager.settle(); // forge-lint: disable-next-line(unused-return)
             return currentIdle - payAmt;

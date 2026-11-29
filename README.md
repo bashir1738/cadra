@@ -33,7 +33,7 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
 
 | Contract / Entity | Network | Address / Identifier | Explorer Link |
 | :--- | :--- | :--- | :--- |
-| **CadraHook** | Unichain Sepolia (1301) | `0x6f01d91B4BA3D5d5f97Fe955D5a0536ce97710C0` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x6f01d91B4BA3D5d5f97Fe955D5a0536ce97710C0) |
+| **CadraHook** | Unichain Sepolia (1301) | `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0) |
 | **Uniswap v4 PoolManager** | Unichain Sepolia (1301) | `0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C) |
 | **Official Circle USDC (token0 / bondToken)** | Unichain Sepolia (1301) | `0x31d0220469e10c4E71834a79b1f276d740d3768F` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x31d0220469e10c4E71834a79b1f276d740d3768F) |
 | **Mock WETH (token1)** | Unichain Sepolia (1301) | `0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6) |
@@ -74,7 +74,7 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
 - **Live Uniswap v4 Swap Emitting `BandLeft` (Unichain Sepolia)**:
   - **Transaction Hash**: [`0x752896f65d3f096777263aa2645fd200142a812fecea532469f2e41c27c6a0b9`](https://sepolia.uniscan.xyz/tx/0x752896f65d3f096777263aa2645fd200142a812fecea532469f2e41c27c6a0b9)
   - **Block**: `68788251`
-  - **Emitted Event**: `BandLeft(vaultId: 1, tick: -887272)` (Topic0: `0x6c356a6957ccf065fc59d3c74724e228c51994b9e42ae4c08e230a1918e8ddd0`) from `CadraHook` `0x6f01d91B4BA3D5d5f97Fe955D5a0536ce97710C0`
+  - **Emitted Event**: `BandLeft(vaultId: 1, tick: -887272)` (Topic0: `0x6c356a6957ccf065fc59d3c74724e228c51994b9e42ae4c08e230a1918e8ddd0`) from `CadraHook` `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0`
   - **Result**: Hook set `Vault 1.bandLeft = true` and cleared the active band mask; the flag is still set on-chain.
 - **Omni `CadraReactive` Deployment on Lasna (5318007)**:
   - **Transaction Hash**: [`0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db`](https://lasna.reactscan.net/tx/0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db)

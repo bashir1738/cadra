@@ -128,7 +128,7 @@ Follow the strict 4-step sequence in [DeployReactive.s.sol](file:///home/bash/Do
 | **CadraCallback** | Unichain Sepolia (1301) | `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8` |
 | **Callback Proxy** | Unichain Sepolia (1301) | `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4` |
 | **System Contract** | Reactive Lasna Omni (5318007) | `0x8888888888888888888888888888888888888888` |
-| **CadraHook** | Unichain Sepolia (1301) | `0x6f01d91B4BA3D5d5f97Fe955D5a0536ce97710C0` |
+| **CadraHook** | Unichain Sepolia (1301) | `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0` |
 
 Read-only checks confirm that the Reactive contract's subscribed hook and configured callback recipient match this table, and that the callback points back to the hook. End-to-end execution from a new `BandLeft` or `EpochReady` event remains unverified. The transaction hashes below are deployment history and may refer to earlier wiring.
 

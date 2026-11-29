@@ -159,6 +159,66 @@ contract SettlementLibTest is Test {
         assertEq(resMin.newMultiplier, 2, "Multiplier cannot fall below 2");
     }
 
+    function test_ahead_excess_exactly_equals_deficit_no_fee() public pure {
+        // Edge: excess == deficit exactly → eligible profit = 0 → no fee charged
+        uint256 vaultVal = 1050 * 1e6;
+        uint256 paceVal  = 1000 * 1e6;
+        uint256 bond     = 100 * 1e6;
+        uint256 deficit  = 50 * 1e6; // excess == deficit
+        uint256 totalShares = 1000 * 1e6;
+
+        SettlementLib.SettlementResult memory res = SettlementLib.computeSettlement(
+            vaultVal, paceVal, bond, deficit, DEFAULT_FEE_BPS, INITIAL_MULTIPLIER, totalShares
+        );
+
+        assertTrue(res.isAhead);
+        assertEq(res.fee, 0, "No fee when excess exactly cancels deficit");
+        assertEq(res.newDeficit, 0, "Deficit fully recovered");
+        assertEq(res.feeShares, 0, "No shares minted when no fee");
+        assertEq(res.newMultiplier, 6, "Multiplier still increases");
+    }
+
+    function test_behind_shortfall_exceeds_bond_deficit_carries() public pure {
+        // Branch: shortfall > bond → deficit carry = shortfall - bond
+        uint256 vaultVal = 700 * 1e6;  // $700
+        uint256 paceVal  = 1000 * 1e6; // $1000, shortfall $300
+        uint256 bond     = 100 * 1e6;  // only $100 bond
+        uint256 existingDeficit = 50 * 1e6;
+        uint256 totalShares = 1000 * 1e6;
+
+        SettlementLib.SettlementResult memory res = SettlementLib.computeSettlement(
+            vaultVal, paceVal, bond, existingDeficit, DEFAULT_FEE_BPS, INITIAL_MULTIPLIER, totalShares
+        );
+
+        assertFalse(res.isAhead);
+        assertEq(res.bondPayout, 100 * 1e6, "Bond fully paid out");
+        assertEq(res.newBond, 0, "Bond exhausted");
+        // New deficit = existing + (shortfall - bond) = 50 + 200 = 250
+        assertEq(res.newDeficit, 250 * 1e6, "Deficit compounds: existing + uncovered shortfall");
+        assertEq(res.newMultiplier, 3, "Multiplier drops by 2");
+    }
+
+    function test_protocol_fee_capped_at_total_fee() public pure {
+        // Edge: protocolFeeBps > perfFeeBps would cap protocol fee at total fee
+        uint256 vaultVal = 1100 * 1e6;
+        uint256 paceVal  = 1000 * 1e6;
+        uint256 bond     = 100 * 1e6;
+        uint256 deficit  = 0;
+        uint256 totalShares = 1000 * 1e6;
+        uint16 perfFeeBps = 100;    // 1% perf fee → $1 fee on $100 excess
+        uint16 protocolFeeBps = 500; // 5% → would be $5 on excess, but capped at $1
+
+        SettlementLib.SettlementResult memory res = SettlementLib.computeSettlement(
+            vaultVal, paceVal, bond, deficit, perfFeeBps, protocolFeeBps, INITIAL_MULTIPLIER, totalShares
+        );
+
+        assertTrue(res.isAhead);
+        assertEq(res.fee, 1 * 1e6, "Total fee = 1% of $100 = $1");
+        // Protocol fee = min(5% of $100=$5, totalFee=$1) = $1
+        assertEq(res.protocolFee, res.fee, "Protocol fee capped at total fee");
+        assertEq(res.curatorFee, 0, "Curator gets 0 when protocol fee is capped to full fee");
+    }
+
     function testFuzz_invariant_follower_protection(
         uint128 vaultVal,
         uint128 paceVal,
