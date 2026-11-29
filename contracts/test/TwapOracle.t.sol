@@ -4,10 +4,21 @@ pragma solidity 0.8.26;
 import {Test} from "forge-std/Test.sol";
 import {TwapOracle} from "../src/libraries/TwapOracle.sol";
 
+/// @dev External wrapper so vm.expectRevert can catch internal library reverts
+contract TwapWrapper {
+    using TwapOracle for TwapOracle.Buffer;
+    TwapOracle.Buffer internal buf; // never initialized
+
+    function callGetTwap(uint32 window, int24 currentTick) external view returns (int24) {
+        return buf.getTwapTick(window, currentTick);
+    }
+}
+
 contract TwapOracleTest is Test {
     using TwapOracle for TwapOracle.Buffer;
 
     TwapOracle.Buffer internal buf;
+    TwapOracle.Buffer internal uninitBuf; // deliberately never initialized
 
     function setUp() public {
         vm.warp(1000);
@@ -44,23 +55,22 @@ contract TwapOracleTest is Test {
     }
 
     function test_twap_weighted_average() public {
-        // t=1000: init tick=-198000
-        // t=1100: write tick=-198000 (100s at -198000)
+        // t=1000: init (cum=0)
+        // t=1100: write(-199000) → period 1000→1100 at -199000, cum = -19900000
         vm.warp(1100);
-        buf.write(int24(-198000));
-
-        // t=1200: write tick=-199000 (100s at -198000)
-        vm.warp(1200);
         buf.write(int24(-199000));
 
-        // Now at t=1300 (100s at -199000), window=300s
-        // cumulative from t=1000→1100: 0 + (-198000)*100 = -19800000
-        // cumulative from t=1100→1200: -19800000 + (-198000)*100 = -39600000
-        // current at t=1300: -39600000 + (-199000)*100 = -59500000
-        // base at t=1000: tickCumulative=0
-        // TWAP = (-59500000 - 0) / 300 = -198333
-        int24 twap = buf.getTwapTick(300, int24(-199000));
-        assertEq(twap, int24(-198333), "Weighted TWAP across 2 ticks");
+        // t=1200: write(-198000) → period 1100→1200 at -198000, cum = -39700000
+        vm.warp(1200);
+        buf.write(int24(-198000));
+
+        // t=1300: query window=300 with currentTick=-198000
+        // period 1200→1300 at -198000: currentCum = -39700000 + (-198000)*100 = -59500000
+        // base at t=1000: cum=0, timeElapsed=300
+        // TWAP = -59500000 / 300 = -198333
+        vm.warp(1300);
+        int24 twap = buf.getTwapTick(300, int24(-198000));
+        assertEq(twap, int24(-198333), "Weighted TWAP: 100s at -199000 then 200s at -198000");
     }
 
     function test_ring_buffer_wraps_at_256() public {
@@ -81,10 +91,10 @@ contract TwapOracleTest is Test {
     }
 
     function test_reverts_if_not_initialized() public {
-        TwapOracle.Buffer storage empty;
-        assembly { empty.slot := 100 }
+        // Internal library revert must be caught via try/catch on an external wrapper
+        TwapWrapper wrapper = new TwapWrapper();
         vm.expectRevert(TwapOracle.BufferNotInitialized.selector);
-        empty.getTwapTick(300, int24(-198000));
+        wrapper.callGetTwap(300, int24(-198000));
     }
 
     function test_same_block_write_is_noop() public {

@@ -1,6 +1,24 @@
 # Cadra Smart Contracts
 
-This folder contains the Foundry smart contract suite for **Cadra**, a Uniswap v4 hook for curated liquidity benchmarking against the Pace, integrated with **Reactive Network** for autonomous cross-chain defense.
+This folder contains the Foundry smart contract suite for **Cadra**, a Uniswap v4 hook for active, curated liquidity — with accountability enforced at the protocol level, integrated with **Reactive Network** for autonomous cross-chain defense.
+
+---
+
+## 0. The Problem with Existing Curated Liquidity
+
+Protocols like **Bunni** and **Arrakis** already let curators run LP strategies on behalf of depositors on Uniswap. The model works: a curator manages positions, depositors earn yield, and fees are split. But there is a critical gap — **nothing on-chain holds the curator to their stated strategy**.
+
+A curator can promise a narrow tick corridor, a concentration limit, a risk level — and then silently abandon it. Depositors have no on-chain recourse until after losses have accumulated. There is no bond at stake, no epoch-level performance check, and no automatic enforcement if the strategy breaks down.
+
+**Cadra closes that gap.** It doesn't replace Bunni or Arrakis — it adds the accountability layer those protocols are missing. Three primitives make it work:
+
+| Primitive | What it does |
+| :--- | :--- |
+| **Mandate** | Curator declares a tick corridor and concentration bounds at vault creation. The hook rejects any rebalance that violates these parameters — permanently, with no override. |
+| **Bond** | Curator locks USDC before depositors can enter. Each epoch, `settle()` checks whether the vault beat a risk-adjusted pace line. If behind, the bond pays out directly to depositors. Deficit carries forward — the curator cannot reset. |
+| **Band Monitor** | `afterSwap` checks whether the pool tick has drifted outside the active mandate range. When it does, `BandLeft` fires. Reactive Network delivers an `enforce()` callback cross-chain within seconds — no keeper bot required. |
+
+This is what the theme "Active Management and Curated Liquidity" actually demands: not just curation, but **verified, enforced, bond-backed curation**.
 
 ---
 
@@ -48,7 +66,7 @@ contracts/
 
 `CadraHook` inherits from `BaseHook` and `IUnlockCallback`:
 - **Address Flag Mining**: Uses `AFTER_INITIALIZE` (`1 << 12`), `BEFORE_SWAP` (`1 << 7`), and `AFTER_SWAP` (`1 << 6`).
-- **Runtime Size**: **24,573 B** (**3 Bytes** of headroom under the EIP-170 hard limit of 24,576 B).
+- **Runtime Size**: **24,553 B** (**23 Bytes** of headroom under the EIP-170 hard limit of 24,576 B).
 - **Anti-Sandwich Deposits**: Follower shares are calculated and locked at deposit time via `depositWithSlippage()`, referencing TWAP price and `minSharesOut`.
 - **Pro-Rata Dual-Token Redemptions**: Queued withdrawals unwind proportional liquidity and pay out both `token0` and `token1` from idle balances.
 - **Curator Full Exit**: `closeVault()` permanently stops new deposits and rebalances, unwinds active ranges, and lets followers request claims before the curator withdraws excess bond collateral.
@@ -59,7 +77,7 @@ contracts/
 
 ## 3. Testing & Verification
 
-The suite includes **47 automated tests** (39 in `contracts/`, 8 in `contracts/reactive/`):
+The suite includes **70 automated tests** (62 in `contracts/`, 8 in `contracts/reactive/`):
 
 ```bash
 # Run core contracts test suite (39 tests)
@@ -73,10 +91,11 @@ cd reactive && forge test
 ```
 
 ### Test Suite Breakdown:
-- **`CadraHookTest` (17 tests)**: Full Uniswap v4 lifecycle, anti-sandwich deposit locking, dual-token withdrawals, spot deviation grace fallback, and `signalEpochReady` triggers.
+- **`CadraHookTest` (36 tests)**: Full Uniswap v4 lifecycle, anti-sandwich deposit locking, dual-token withdrawals, rebalance with active positions, spot deviation grace fallback, and `signalEpochReady` triggers.
 - **`CadraHookInvariantTest` (1 test suite / 512 calls)**: Invariants proven: idle token solvency, mandate confinement, multiplier clamping $[2, 20]$, and share conservation.
 - **`MandateLibTest` (10 tests)**: Range alignment, minimum width, boundary containment, and concentration caps.
-- **`SettlementLibTest` (6 tests)**: Ahead/behind settlement, bond coverage, deficit recovery, and follower protection invariant fuzzing.
+- **`SettlementLibTest` (10 tests + fuzz)**: Ahead/behind settlement, bond coverage, deficit carry, excess-equals-deficit edge case, protocol fee cap, and follower protection invariant fuzzing.
+- **`TwapOracleTest` (7 tests)**: Ring buffer wrap at 256, weighted TWAP average, same-block noop, uninitialized revert, and window-zero passthrough.
 - **`PaceLibTest` (5 tests)**: Geometric benchmark liquidity derivation, fee growth tracking, and reference model invariant fuzzing.
 - **`CadraReactiveSubprojectTest` (8 tests)**: Cross-chain end-to-end simulation, system contract authentication, proxy authorization, and topic encoding.
 
@@ -86,7 +105,7 @@ cd reactive && forge test
 
 | Contract | Network | Address | Explorer Link |
 | :--- | :--- | :--- | :--- |
-| **CadraHook** | Unichain Sepolia (1301) | `0x6f01d91B4BA3D5d5f97Fe955D5a0536ce97710C0` | [Uniscan](https://sepolia.uniscan.xyz/address/0x6f01d91B4BA3D5d5f97Fe955D5a0536ce97710C0) |
+| **CadraHook** | Unichain Sepolia (1301) | `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0` | [Uniscan](https://sepolia.uniscan.xyz/address/0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0) |
 | **Uniswap v4 PoolManager** | Unichain Sepolia (1301) | `0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C` | [Uniscan](https://sepolia.uniscan.xyz/address/0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C) |
 | **Official Circle USDC (token0 / bondToken)** | Unichain Sepolia (1301) | `0x31d0220469e10c4E71834a79b1f276d740d3768F` | [Uniscan](https://sepolia.uniscan.xyz/address/0x31d0220469e10c4E71834a79b1f276d740d3768F) |
 | **Mock WETH (token1)** | Unichain Sepolia (1301) | `0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6` | [Uniscan](https://sepolia.uniscan.xyz/address/0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6) |
@@ -94,7 +113,7 @@ cd reactive && forge test
 | **Reactive Callback Proxy** | Unichain Sepolia (1301) | `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4` | [Uniscan](https://sepolia.uniscan.xyz/address/0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4) |
 | **CadraReactive (Omni RSC)** | Reactive Lasna Omni (5318007) | `0xf937aee2e988557ba3774a8a41af349ef7112680` | [Reactscan](https://lasna.reactscan.net/address/0xf937aee2e988557ba3774a8a41af349ef7112680) |
 
-> Read-only checks confirm that the Reactive contract subscribes to the listed hook, its callback recipient is the listed callback, and the callback points back to the hook. A live `BandLeft`/`EpochReady` callback execution has not yet been confirmed.
+> Read-only checks confirm that the Reactive contract subscribes to the listed hook, its callback recipient is the listed callback, and the callback points back to the hook. `BandLeft` subscription updated to new hook on Lasna (tx `0xb7515694...`). Live `BandLeft` event confirmed on Unichain Sepolia at block 69,110,328 (tx `0x12961816...`). Reactive relay in progress.
 
 ### On-Chain Transactions:
 - **CadraReactive Deployed on Lasna Omni**: [`0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db`](https://lasna.reactscan.net/tx/0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db) (creates `0xf937aee2e988557ba3774a8a41af349ef7112680`)
