@@ -128,7 +128,22 @@ cd reactive && forge test
 
 ---
 
-## 5. Deployment Guide
+## 5. Partner Integrations
+
+The following partner technologies are integrated into Cadra. Each entry states what is used and exactly where it appears in the code.
+
+| Partner | What is used | Where in code |
+| :--- | :--- | :--- |
+| **Uniswap v4** | `BaseHook`, `IUnlockCallback`, `PoolManager`, flash accounting (`sync` / `settle`), `afterSwap` / `beforeSwap` hooks, `PoolKey`, `StateLibrary`, `TickMath`, `LiquidityAmounts` | `contracts/src/CadraHook.sol` (entire file); `contracts/src/libraries/PaceLib.sol`; `contracts/src/libraries/LiquidityAmounts.sol` |
+| **Reactive Network** | `AbstractReactive`, `ISystemContract`, `SYSTEM.subscribe`, `SYSTEM.unsubscribe`, `SYSTEM.requestCallbackV_1_0` — cross-chain event subscription from Lasna (5318007) watching Unichain Sepolia (1301); autonomous `enforce()` and `settle()` callbacks delivered without a keeper bot | `contracts/reactive/src/CadraReactive.sol` (full integration); `contracts/reactive/src/CadraCallback.sol` (callback receiver) |
+| **Circle USDC (Unichain Sepolia)** | Official Circle USDC (`0x31d0220469e10c4E71834a79b1f276d740d3768F`) used as `token0` and as the bond currency — curator posts USDC bond before depositors can enter; bond pays out in USDC on underperformance | `contracts/src/CadraHook.sol` — `createVault`, `settle`, `_settleSingleDelta`; bond denomination in `contracts/src/types/Vault.sol` |
+| **Unichain Sepolia** | Deployment target (chain ID 1301); `StateLibrary.getSlot0` for live tick reads; Uniscan for on-chain verification | All `contracts/script/` deploy scripts; `contracts/src/CadraHook.sol` |
+| **Filebase (IPFS)** | Vault metadata (name, description, strategy notes) stored and retrieved via Filebase-pinned IPFS CIDs | `web/src/` — vault creation flow and metadata fetch in `CadraContext.tsx` |
+| **Privy** | Wallet connection and authentication for the frontend | `web/src/` — `PrivyProvider` wrapping the Next.js app |
+
+---
+
+## 6. Deployment Guide
 
 ### Automated Multi-Chain Broadcast
 To deploy across both Unichain Sepolia (1301) and Reactive Lasna (5318007) in a single run:

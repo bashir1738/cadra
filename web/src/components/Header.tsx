@@ -178,7 +178,7 @@ export function Header({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-neutral-100 px-5 py-4 space-y-1 shadow-lg">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-white border-t border-neutral-100 px-5 py-4 space-y-1 shadow-lg z-50">
           <Link
             href="/follower/explore"
             prefetch={true}
@@ -211,7 +211,7 @@ export function Header({
           >
             Demo Sandbox
           </Link>
-          <div className="pt-3 mt-2 border-t border-neutral-100 flex flex-col gap-2">
+          <div className="pt-3 mt-2 border-t border-neutral-100">
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
@@ -221,7 +221,6 @@ export function Header({
             >
               Launch App
             </button>
-            <CadraPrivyButton variant="mobile" className="w-full" />
           </div>
         </div>
       )}
