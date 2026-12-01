@@ -414,6 +414,9 @@
   .mb-7 {
     margin-bottom: calc(var(--spacing) * 7);
   }
+  .mb-12 {
+    margin-bottom: calc(var(--spacing) * 12);
+  }
   .ml-2 {
     margin-left: calc(var(--spacing) * 2);
   }
@@ -2444,6 +2447,9 @@
     }
     .group-hover\:text-neutral-700:is(:where(.group):hover *) {
       color: var(--color-neutral-700);
+    }
+    .group-hover\:text-neutral-950:is(:where(.group):hover *) {
+      color: var(--color-neutral-950);
     }
     .group-hover\/btn\:translate-x-0\.5:is(:where(.group\/btn):hover *) {
       --tw-translate-x: calc(var(--spacing) * 0.5);

@@ -14,6 +14,7 @@ import {
 import { TabKey } from "./Navigation";
 import { CategoriesAndAdSlider } from "./CategoriesAndAdSlider";
 import { PaceLiveChart } from "./PaceLiveChart";
+import { FaqSection } from "./FaqSection";
 import { useCadra } from "../context/CadraContext";
 
 interface LandingPageProps {
@@ -542,6 +543,19 @@ export function LandingPage({ onNavigate, onSelectRole }: LandingPageProps) {
         </div>
       </section>
 
+            {/* =========================================================================
+          SECTION 7: FAQ
+         ========================================================================= */}
+      <section id="faq" className="max-w-3xl mx-auto px-5 sm:px-8 pb-24 sm:pb-32">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] text-neutral-950">
+            Frequently asked questions
+          </h2>
+        </div>
+        <FaqSection />
+      </section>
+
+
       {/* =========================================================================
           SECTION 6: THE PACE BENCHMARK (Interactive Live Hover Chart)
          ========================================================================= */}
@@ -549,8 +563,9 @@ export function LandingPage({ onNavigate, onSelectRole }: LandingPageProps) {
         <PaceLiveChart />
       </section>
 
+
       {/* =========================================================================
-          SECTION 7: MINIMAL CADRA FOOTER
+          SECTION 8: MINIMAL CADRA FOOTER
          ========================================================================= */}
       <footer className="border-t border-neutral-100 pt-20 sm:pt-28 relative overflow-hidden bg-white">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-14 relative z-10">

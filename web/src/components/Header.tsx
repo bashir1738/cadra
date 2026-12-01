@@ -152,6 +152,14 @@ export function Header({
           >
             Demo Sandbox
           </Link>
+
+          <Link
+            href="/#faq"
+            prefetch={true}
+            className="hover:text-neutral-950 transition-colors"
+          >
+            FAQ
+          </Link>
         </nav>
 
         {/* Right: Wallet Actions */}
@@ -210,6 +218,14 @@ export function Header({
             className="block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-50 hover:text-neutral-950 transition-colors"
           >
             Demo Sandbox
+          </Link>
+          <Link
+            href="/#faq"
+            prefetch={true}
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-50 hover:text-neutral-950 transition-colors"
+          >
+            FAQ
           </Link>
           <div className="pt-3 mt-2 border-t border-neutral-100">
             <button
