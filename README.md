@@ -331,6 +331,49 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 9. License
+## 9. FAQ
+
+**What is Cadra?**
+Cadra is a Uniswap v4 hook that lets curators manage liquidity on behalf of depositors — with a USDC bond at stake, an on-chain mandate they cannot override, and autonomous enforcement if the strategy breaks down.
+
+**What is a curator?**
+A curator is a liquidity manager who creates a vault, posts a USDC bond, declares a tick range mandate, and actively rebalances positions inside that range to earn fees for depositors.
+
+**What is a follower?**
+A follower deposits USDC into a curator's vault and earns yield from the curator's LP strategy. If the curator underperforms the benchmark, the bond pays the shortfall directly to followers.
+
+**What is the bond for?**
+The bond is the curator's skin in the game. Each epoch, if the vault's value falls below the Pace benchmark, the bond covers the difference and pays it to followers. The deficit carries forward — the curator cannot reset it.
+
+**What is the Pace benchmark?**
+The Pace is what a passive full-range LP would be worth today — the vault's starting value repriced at the current pool price, plus all fees the pool earned since the epoch started. It is the minimum bar a curator must beat.
+
+**What happens if a curator's vault leaves the mandate range?**
+The hook emits a `BandLeft` event. Reactive Network detects it cross-chain and delivers an `enforce()` callback within ~1 second — no keeper bot needed. If the vault is behind the Pace at that point, the curator is frozen and all funds are moved to a full-range safety position.
+
+**Is my deposit safe?**
+Deposits are protected by the curator's bond, the mandate (which prevents the curator from taking positions outside their declared range), and the TWAP-based anti-sandwich deposit locking. No custody risk — funds stay in the Uniswap v4 PoolManager at all times.
+
+**What is USDC used for?**
+USDC is the bond currency and the primary deposit token (token0 in the pool). Curators post USDC bonds before depositors can enter, and bond payouts to depositors are made in USDC.
+
+**How do I withdraw?**
+Queue a withdrawal from the follower dashboard. After the curator's next rebalance, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.
+
+**What does the Reactive contract do?**
+`CadraReactive.sol` lives on Reactive Lasna and watches Unichain Sepolia for two events: `BandLeft` (tick left the mandate range) and `EpochReady` (epoch is due for settlement). When either fires, Reactive automatically delivers `enforce()` or `settle()` to the hook on Unichain — no human trigger, no keeper bot.
+
+**Why use Reactive Network instead of a keeper bot?**
+A keeper bot must be running 24/7, funded for gas, and given a profit incentive to act. If it goes down, enforcement stops. Reactive Network is a chain — the subscription is on-chain and enforcement fires as reliably as a block confirmation. There is no single point of failure.
+
+**Does Cadra use any off-chain infrastructure?**
+No keepers, no bots, no relayers. Reactive Network provides autonomous cross-chain enforcement purely from on-chain event subscriptions. The only off-chain component is Filebase/IPFS for vault metadata (name, description, strategy notes).
+
+**How much does the protocol charge?**
+Cadra takes 1% of the excess profit above Pace each epoch (`protocolFeeBps = 100`). Curators set their own performance fee up to a maximum of 30%. Nothing is charged when the vault does not beat the benchmark.
+
+---
+
+## 10. License
 
 Distributed under the [MIT License](LICENSE).
