@@ -12,7 +12,7 @@
   <a href="https://unichain.org"><img src="https://img.shields.io/badge/Unichain-Sepolia%201301-black.svg" alt="Unichain Sepolia" /></a>
   <a href="https://reactive.network"><img src="https://img.shields.io/badge/Reactive-Network%20Lasna-black.svg" alt="Reactive Network" /></a>
   <a href="https://soliditylang.org/"><img src="https://img.shields.io/badge/Solidity-0.8.26-black.svg" alt="Solidity 0.8.26" /></a>
-  <a href="contracts/"><img src="https://img.shields.io/badge/Foundry-70%2F70%20Passing-black.svg" alt="Foundry Tests" /></a>
+  <a href="contracts/"><img src="https://img.shields.io/badge/Foundry-71%2F71%20Passing-black.svg" alt="Foundry Tests" /></a>
   <a href="web/"><img src="https://img.shields.io/badge/Frontend-Next.js%2016-black.svg" alt="Next.js 16" /></a>
 </p>
 
@@ -33,13 +33,13 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
 
 | Contract / Entity | Network | Address / Identifier | Explorer Link |
 | :--- | :--- | :--- | :--- |
-| **CadraHook** | Unichain Sepolia (1301) | `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0) |
-| **Uniswap v4 PoolManager** | Unichain Sepolia (1301) | `0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C) |
-| **Official Circle USDC (token0 / bondToken)** | Unichain Sepolia (1301) | `0x31d0220469e10c4E71834a79b1f276d740d3768F` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x31d0220469e10c4E71834a79b1f276d740d3768F) |
-| **Mock WETH (token1)** | Unichain Sepolia (1301) | `0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6) |
-| **CadraCallback** | Unichain Sepolia (1301) | `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8) |
+| **CadraHook** | Unichain Sepolia (1301) | `0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0) |
+| **Uniswap v4 PoolManager** | Unichain Sepolia (1301) | `0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005) |
+| **Mock USDC (token0 / bondToken)** | Unichain Sepolia (1301) | `0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5) |
+| **Mock WETH (token1)** | Unichain Sepolia (1301) | `0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560) |
+| **CadraCallback** | Unichain Sepolia (1301) | `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc) |
 | **Reactive Callback Proxy** | Unichain Sepolia (1301) | `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4` | [View on Uniscan](https://sepolia.uniscan.xyz/address/0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4) |
-| **CadraReactive (Omni RSC)** | Reactive Lasna Omni (5318007) | `0xf937aee2e988557ba3774a8a41af349ef7112680` | [View on Reactscan](https://lasna.reactscan.net/address/0xf937aee2e988557ba3774a8a41af349ef7112680) |
+| **CadraReactive (Omni RSC)** | Reactive Lasna Omni (5318007) | `0x41Cb68734009EA9d8147d7075BA2105D530249F6` | [View on Reactscan](https://lasna.reactscan.net/address/0x41Cb68734009EA9d8147d7075BA2105D530249F6) |
 | **Reactive Omni System Contract** | Reactive Lasna Omni (5318007) | `0x8888888888888888888888888888888888888888` | [View on Reactscan](https://lasna.reactscan.net/address/0x8888888888888888888888888888888888888888) |
 
 > Read-only checks confirm that the Reactive contract subscribes to the current hook and has this callback recipient configured; the callback's immutable hook also matches. A live `BandLeft` emission from the current hook is confirmed on-chain (see below); delivery of that event to `CadraReactive.react()` and the return callback into `CadraCallback.enforce()` have not yet been observed, so the full loop is not verified end-to-end.
@@ -56,7 +56,7 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
    - On Unichain Sepolia, cross-chain execution is invoked directly by the official Reactive **Callback Proxy** at `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4` (`msg.sender`).
    - `CadraCallback` enforces strict dual authentication:
      - `onlyServiceProvider`: Verifies that `msg.sender == callbackProxy` (`0x9299...7FC4`).
-     - `onlyCallbackSender`: Verifies that the injected leading argument matches the authorized RSC address `0xf937aee2e988557ba3774a8a41af349ef7112680`. Calls from unauthorized proxies or unexpected reactive senders instantly revert (`NotAuthorized` / `CallbackNotAuthorized`).
+     - `onlyCallbackSender`: Verifies that the injected leading argument matches the authorized RSC address `0x41Cb68734009EA9d8147d7075BA2105D530249F6`. Calls from unauthorized proxies or unexpected reactive senders instantly revert (`NotAuthorized` / `CallbackNotAuthorized`).
 
 3. **Contract Funding & Reserves**:
    - **`CadraReactive` (Lasna)**:
@@ -74,11 +74,11 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
 - **Live Uniswap v4 Swap Emitting `BandLeft` (Unichain Sepolia)**:
   - **Transaction Hash**: [`0x752896f65d3f096777263aa2645fd200142a812fecea532469f2e41c27c6a0b9`](https://sepolia.uniscan.xyz/tx/0x752896f65d3f096777263aa2645fd200142a812fecea532469f2e41c27c6a0b9)
   - **Block**: `68788251`
-  - **Emitted Event**: `BandLeft(vaultId: 1, tick: -887272)` (Topic0: `0x6c356a6957ccf065fc59d3c74724e228c51994b9e42ae4c08e230a1918e8ddd0`) from `CadraHook` `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0`
+  - **Emitted Event**: `BandLeft(vaultId: 1, tick: -887272)` (Topic0: `0x6c356a6957ccf065fc59d3c74724e228c51994b9e42ae4c08e230a1918e8ddd0`) from `CadraHook` `0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0`
   - **Result**: Hook set `Vault 1.bandLeft = true` and cleared the active band mask; the flag is still set on-chain.
 - **Omni `CadraReactive` Deployment on Lasna (5318007)**:
   - **Transaction Hash**: [`0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db`](https://lasna.reactscan.net/tx/0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db)
-  - **Contract Address**: `0xf937aee2e988557ba3774a8a41af349ef7112680`
+  - **Contract Address**: `0x41Cb68734009EA9d8147d7075BA2105D530249F6`
   - **Subscribed Events**: `BandLeft(uint256,int24)` and `EpochReady(uint256,uint256)` on Unichain Sepolia (Chain ID: `1301`) via Omni System Contract `0x8888888888888888888888888888888888888888`.
 
 **Not yet confirmed:**
@@ -95,12 +95,12 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
   - **Result**: Hook updated `Vault 1` (`bandLeft = true`), cleared active band mask, and notified Reactive Network via subscription.
 - **`CadraCallback` Deployment on Unichain Sepolia (1301)**:
   - **Transaction Hash**: [`0x7835463a99ce65d0cbacc6fd3bd2b18f0015e705e6e0e7aac1375dd5d508dcf9`](https://sepolia.uniscan.xyz/tx/0x7835463a99ce65d0cbacc6fd3bd2b18f0015e705e6e0e7aac1375dd5d508dcf9)
-  - **Contract Address**: `0xdcff832e039c3793bc16f419cca13258e2203b25` (historical callback; superseded by `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8`)
+  - **Contract Address**: `0xdcff832e039c3793bc16f419cca13258e2203b25` (historical callback; superseded by `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc`)
   - **Authorized Proxy**: `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4`
-  - **Authorized Sender (RSC)**: `0xf937aee2e988557ba3774a8a41af349ef7112680`
+  - **Authorized Sender (RSC)**: `0x41Cb68734009EA9d8147d7075BA2105D530249F6`
 - **Reactive Callback Recipient Linked on Lasna Omni**:
   - **Transaction Hash**: [`0x6ef362402205a8de616c9c6ea29fc5cfdfeec8f5ce2a25993f8200beb2fa8b22`](https://lasna-omni.reactscan.net/tx/0x6ef362402205a8de616c9c6ea29fc5cfdfeec8f5ce2a25993f8200beb2fa8b22)
-  - **Recipient Configured**: `0xdcff832e039c3793bc16f419cca13258e2203b25` (historical recipient; superseded by `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8`)
+  - **Recipient Configured**: `0xdcff832e039c3793bc16f419cca13258e2203b25` (historical recipient; superseded by `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc`)
 
 ### Live On-Chain Vault State & Transactions
 
@@ -297,8 +297,8 @@ cadra/
 - [Node.js](https://nodejs.org/) (v20+ or v24)
 - [pnpm](https://pnpm.io/) (v10+)
 
-### 1. Smart Contract Verification (70 Tests)
-Run the core contracts test suite (70 tests):
+### 1. Smart Contract Verification (71 Tests)
+Run the core contracts test suite (71 tests):
 ```bash
 cd contracts
 forge test

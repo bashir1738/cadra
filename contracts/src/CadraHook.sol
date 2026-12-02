@@ -550,6 +550,10 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
             hasPendingProtocolFee = false;
         }
 
+        // Hoist TWAP price once; reused for bond conversion, deposit processing, and re-benchmarking.
+        uint160 settlePrice = getTwapSqrtPrice(poolId);
+        bool bondIsToken1 = address(bondToken) == Currency.unwrap(v.poolKey.currency1);
+
         SettlementLib.SettlementResult memory res;
         if (v.epoch == 1) {
             // No Pace benchmark yet: neutral settlement (no fees, no multiplier change).
@@ -557,19 +561,22 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
             res.newDeficit = v.deficit;
             res.newMultiplier = v.capacityMultiplier;
         } else {
+            // Convert bond to token1 so SettlementLib arithmetic is unit-consistent.
+            uint256 bondInToken1 = _bondValueInToken1(v, settlePrice);
             res = SettlementLib.computeSettlement(
-                vaultVal, paceVal, v.bond, v.deficit, v.perfFeeBps, protocolFeeBps, v.capacityMultiplier, v.totalShares
+                vaultVal, paceVal, bondInToken1, v.deficit, v.perfFeeBps, protocolFeeBps, v.capacityMultiplier, v.totalShares
             );
+            // Convert results back from token1 to bondToken units when bond is token0.
+            if (!bondIsToken1) {
+                res.newBond = PaceLib.token1ToToken0Value(res.newBond, settlePrice);
+                if (res.bondPayout > 0) res.bondPayout = PaceLib.token1ToToken0Value(res.bondPayout, settlePrice);
+            }
         }
 
         // Update record
-        if (res.isAhead) {
-            v.record.epochsAhead++;
-            v.record.cumulativeExcess += res.gap;
-        } else {
-            v.record.epochsBehind++;
-            v.record.cumulativeExcess += res.gap;
-        }
+        v.record.cumulativeExcess += res.gap;
+        if (res.isAhead) { v.record.epochsAhead++; }
+        else             { v.record.epochsBehind++; }
 
         // Apply state changes from settlement
         v.bond = res.newBond;
@@ -587,10 +594,9 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
             v.totalShares += res.feeShares;
         }
 
-        // Route bond payouts to the currency that backs the bond.
-        // Bond currency is validated in createVault, so one branch always matches.
+        // Route bond payout (already in bondToken units) to the correct idle bucket.
         if (res.bondPayout > 0) {
-            if (address(bondToken) == Currency.unwrap(v.poolKey.currency1)) {
+            if (bondIsToken1) {
                 vaultIdle1[vaultId] += res.bondPayout;
             } else {
                 vaultIdle0[vaultId] += res.bondPayout;
@@ -613,7 +619,7 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
 
         // Measure settlement NAV while pending deposits are still escrowed.
         // Activating them first would include depositor funds in NAV and under-mint shares.
-        uint160 settlementSqrtPrice = getTwapSqrtPrice(poolId);
+        uint160 settlementSqrtPrice = settlePrice;
         uint256 navBeforeDeposits = getVaultValue(vaultId);
         uint256 sharesBeforeDeposits = v.totalShares;
 
@@ -649,9 +655,8 @@ contract CadraHook is BaseHook, IUnlockCallback, ReentrancyGuardTransient {
         _processWithdrawQueue(vaultId, v);
 
         // Re-benchmark Pace for the next epoch
-        uint160 twapSqrtPrice = getTwapSqrtPrice(poolId);
         v.startValue = getVaultValue(vaultId);
-        v.paceLiquidity = PaceLib.computePaceLiquidity(v.startValue, twapSqrtPrice);
+        v.paceLiquidity = PaceLib.computePaceLiquidity(v.startValue, settlePrice);
         emit Settled(
             vaultId, v.epoch, vaultVal, paceVal, res.curatorFee, res.bondPayout, res.newDeficit, res.protocolFee
         );

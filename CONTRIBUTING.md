@@ -116,7 +116,7 @@ The project runs on two testnets:
 | Unichain Sepolia | 1301 | `https://sepolia.unichain.org` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz) |
 | Reactive Lasna | 5318007 | `https://lasna-rpc.rnk.dev/` | [lasna.reactscan.net](https://lasna.reactscan.net) |
 
-To use the app you need testnet ETH on Unichain Sepolia for gas, and testnet USDC (`0x31d0220469e10c4E71834a79b1f276d740d3768F`) to deposit or post a bond.
+To use the app you need testnet ETH on Unichain Sepolia for gas, and testnet USDC (`0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5`) to deposit or post a bond.
 
 ---
 

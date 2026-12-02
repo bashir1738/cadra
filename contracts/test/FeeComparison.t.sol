@@ -73,15 +73,15 @@ contract FeeComparisonTest is Test {
                 " | $", vm.toString(paceVal / 1e6),
                 " | $", vm.toString(flat10 / 1e6),
                 " | $", vm.toString(flat20 / 1e6),
-                " | $", vm.toString(res.fee / 1e6), " |"
+                " | $", vm.toString((res.curatorFee + res.protocolFee) / 1e6), " |"
             )
         );
 
         if (vaultVal == paceVal) {
-            assertEq(res.fee, 0, "Cadra fee must be 0 when matching Pace");
+            assertEq(res.curatorFee + res.protocolFee, 0, "Cadra fee must be 0 when matching Pace");
         } else if (vaultVal > paceVal) {
             uint256 excess = vaultVal - paceVal;
-            assertEq(res.fee, (excess * CADRA_FEE_BPS) / 10000, "Cadra fee must be 20% of excess");
+            assertEq(res.curatorFee + res.protocolFee, (excess * CADRA_FEE_BPS) / 10000, "Cadra fee must be 20% of excess");
         }
     }
 }

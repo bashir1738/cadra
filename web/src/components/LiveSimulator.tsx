@@ -400,7 +400,7 @@ export function LiveSimulator({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <a
-            href="https://sepolia.uniscan.xyz/address/0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0"
+            href="https://sepolia.uniscan.xyz/address/0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-medium transition-colors border border-white/15"
@@ -408,7 +408,7 @@ export function LiveSimulator({
             Hook on Uniscan
           </a>
           <a
-            href="https://lasna-omni.reactscan.net/address/0xf937aee2e988557ba3774a8a41af349ef7112680"
+            href="https://lasna-omni.reactscan.net/address/0x41Cb68734009EA9d8147d7075BA2105D530249F6"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-medium transition-colors border border-white/15"

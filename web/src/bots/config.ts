@@ -23,10 +23,10 @@ export interface BotConfig {
 export function getConfig(): BotConfig {
   return {
     rpcUrl: process.env.RPC_URL || process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.unichain.org",
-  hookAddress: (process.env.HOOK_ADDRESS || process.env.NEXT_PUBLIC_HOOK_ADDRESS || "0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0") as `0x${string}`,
-    poolManagerAddress: (process.env.POOL_MANAGER_ADDRESS || process.env.NEXT_PUBLIC_POOL_MANAGER_ADDRESS || "0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C") as `0x${string}`,
-    token0: (process.env.TOKEN0 || process.env.NEXT_PUBLIC_TOKEN0 || "0x31d0220469e10c4E71834a79b1f276d740d3768F") as `0x${string}`,
-    token1: (process.env.TOKEN1 || process.env.NEXT_PUBLIC_TOKEN1 || "0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6") as `0x${string}`,
+  hookAddress: (process.env.HOOK_ADDRESS || process.env.NEXT_PUBLIC_HOOK_ADDRESS || "0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0") as `0x${string}`,
+    poolManagerAddress: (process.env.POOL_MANAGER_ADDRESS || process.env.NEXT_PUBLIC_POOL_MANAGER_ADDRESS || "0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005") as `0x${string}`,
+    token0: (process.env.TOKEN0 || process.env.NEXT_PUBLIC_TOKEN0 || "0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5") as `0x${string}`,
+    token1: (process.env.TOKEN1 || process.env.NEXT_PUBLIC_TOKEN1 || "0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560") as `0x${string}`,
     // Bot accounts on Unichain Sepolia (loaded from environment)
     swapperPrivateKey: (process.env.SWAPPER_PRIVATE_KEY || process.env.DEPLOYER_PRIVATE_KEY || "0x0000000000000000000000000000000000000000000000000000000000000000") as `0x${string}`,
     keeperPrivateKey: (process.env.KEEPER_PRIVATE_KEY || process.env.DEPLOYER_PRIVATE_KEY || "0x0000000000000000000000000000000000000000000000000000000000000000") as `0x${string}`,

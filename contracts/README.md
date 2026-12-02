@@ -105,19 +105,19 @@ cd reactive && forge test
 
 | Contract | Network | Address | Explorer Link |
 | :--- | :--- | :--- | :--- |
-| **CadraHook** | Unichain Sepolia (1301) | `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0` | [Uniscan](https://sepolia.uniscan.xyz/address/0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0) |
-| **Uniswap v4 PoolManager** | Unichain Sepolia (1301) | `0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C` | [Uniscan](https://sepolia.uniscan.xyz/address/0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C) |
-| **Official Circle USDC (token0 / bondToken)** | Unichain Sepolia (1301) | `0x31d0220469e10c4E71834a79b1f276d740d3768F` | [Uniscan](https://sepolia.uniscan.xyz/address/0x31d0220469e10c4E71834a79b1f276d740d3768F) |
-| **Mock WETH (token1)** | Unichain Sepolia (1301) | `0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6` | [Uniscan](https://sepolia.uniscan.xyz/address/0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6) |
-| **CadraCallback** | Unichain Sepolia (1301) | `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8` | [Uniscan](https://sepolia.uniscan.xyz/address/0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8) |
+| **CadraHook** | Unichain Sepolia (1301) | `0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0` | [Uniscan](https://sepolia.uniscan.xyz/address/0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0) |
+| **Uniswap v4 PoolManager** | Unichain Sepolia (1301) | `0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005` | [Uniscan](https://sepolia.uniscan.xyz/address/0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005) |
+| **Mock USDC (token0 / bondToken)** | Unichain Sepolia (1301) | `0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5` | [Uniscan](https://sepolia.uniscan.xyz/address/0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5) |
+| **Mock WETH (token1)** | Unichain Sepolia (1301) | `0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560` | [Uniscan](https://sepolia.uniscan.xyz/address/0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560) |
+| **CadraCallback** | Unichain Sepolia (1301) | `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc` | [Uniscan](https://sepolia.uniscan.xyz/address/0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc) |
 | **Reactive Callback Proxy** | Unichain Sepolia (1301) | `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4` | [Uniscan](https://sepolia.uniscan.xyz/address/0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4) |
-| **CadraReactive (Omni RSC)** | Reactive Lasna Omni (5318007) | `0xf937aee2e988557ba3774a8a41af349ef7112680` | [Reactscan](https://lasna.reactscan.net/address/0xf937aee2e988557ba3774a8a41af349ef7112680) |
+| **CadraReactive (Omni RSC)** | Reactive Lasna Omni (5318007) | `0x41Cb68734009EA9d8147d7075BA2105D530249F6` | [Reactscan](https://lasna.reactscan.net/address/0x41Cb68734009EA9d8147d7075BA2105D530249F6) |
 
 > Read-only checks confirm that the Reactive contract subscribes to the listed hook, its callback recipient is the listed callback, and the callback points back to the hook. `BandLeft` subscription updated to new hook on Lasna (tx `0xb7515694...`). Live `BandLeft` event confirmed on Unichain Sepolia at block 69,110,328 (tx `0x12961816...`). Reactive relay in progress.
 
 ### On-Chain Transactions:
-- **CadraReactive Deployed on Lasna Omni**: [`0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db`](https://lasna.reactscan.net/tx/0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db) (creates `0xf937aee2e988557ba3774a8a41af349ef7112680`)
-- **CadraCallback Deployed on Unichain Sepolia** (historical; superseded): [`0x7835463a99ce65d0cbacc6fd3bd2b18f0015e705e6e0e7aac1375dd5d508dcf9`](https://sepolia.uniscan.xyz/tx/0x7835463a99ce65d0cbacc6fd3bd2b18f0015e705e6e0e7aac1375dd5d508dcf9) (creates historical callback; current callback is `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8`)
+- **CadraReactive Deployed on Lasna Omni**: [`0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db`](https://lasna.reactscan.net/tx/0xc229c642051e028ed5c4a2ea3516f9418f18e3895b5d229dff63805f461e63db) (creates `0x41Cb68734009EA9d8147d7075BA2105D530249F6`)
+- **CadraCallback Deployed on Unichain Sepolia** (historical; superseded): [`0x7835463a99ce65d0cbacc6fd3bd2b18f0015e705e6e0e7aac1375dd5d508dcf9`](https://sepolia.uniscan.xyz/tx/0x7835463a99ce65d0cbacc6fd3bd2b18f0015e705e6e0e7aac1375dd5d508dcf9) (creates historical callback; current callback is `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc`)
 - **Callback Recipient Linked on Lasna Omni** (historical recipient): [`0x6ef362402205a8de616c9c6ea29fc5cfdfeec8f5ce2a25993f8200beb2fa8b22`](https://lasna-omni.reactscan.net/tx/0x6ef362402205a8de616c9c6ea29fc5cfdfeec8f5ce2a25993f8200beb2fa8b22)
 - **Omni System Contract Reserve Initial Deposit (0.5 lREACT)**: [`0x807fbb22a6fe24da903482607fd2bb62fc6b4684da223467d6be539a2dce9fe1`](https://lasna.reactscan.net/tx/0x807fbb22a6fe24da903482607fd2bb62fc6b4684da223467d6be539a2dce9fe1)
 - **Omni System Contract Reserve Top-Up (0.8 lREACT, Total 1.3 lREACT)**: [`0xd2e519fac1102c5e967a46033e54af5ef2f89fa99f4870e2d5b6162c03b689e1`](https://lasna.reactscan.net/tx/0xd2e519fac1102c5e967a46033e54af5ef2f89fa99f4870e2d5b6162c03b689e1)
@@ -136,7 +136,7 @@ The following partner technologies are integrated into Cadra. Each entry states 
 | :--- | :--- | :--- |
 | **Uniswap v4** | `BaseHook`, `IUnlockCallback`, `PoolManager`, flash accounting (`sync` / `settle`), `afterSwap` / `beforeSwap` hooks, `PoolKey`, `StateLibrary`, `TickMath`, `LiquidityAmounts` | `contracts/src/CadraHook.sol` (entire file); `contracts/src/libraries/PaceLib.sol`; `contracts/src/libraries/LiquidityAmounts.sol` |
 | **Reactive Network** | `AbstractReactive`, `ISystemContract`, `SYSTEM.subscribe`, `SYSTEM.unsubscribe`, `SYSTEM.requestCallbackV_1_0` — cross-chain event subscription from Lasna (5318007) watching Unichain Sepolia (1301); autonomous `enforce()` and `settle()` callbacks delivered without a keeper bot | `contracts/reactive/src/CadraReactive.sol` (full integration); `contracts/reactive/src/CadraCallback.sol` (callback receiver) |
-| **Circle USDC (Unichain Sepolia)** | Official Circle USDC (`0x31d0220469e10c4E71834a79b1f276d740d3768F`) used as `token0` and as the bond currency — curator posts USDC bond before depositors can enter; bond pays out in USDC on underperformance | `contracts/src/CadraHook.sol` — `createVault`, `settle`, `_settleSingleDelta`; bond denomination in `contracts/src/types/Vault.sol` |
+| **Circle USDC (Unichain Sepolia)** | Mock USDC (`0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5`) used as `token0` and as the bond currency — curator posts USDC bond before depositors can enter; bond pays out in USDC on underperformance | `contracts/src/CadraHook.sol` — `createVault`, `settle`, `_settleSingleDelta`; bond denomination in `contracts/src/types/Vault.sol` |
 | **Unichain Sepolia** | Deployment target (chain ID 1301); `StateLibrary.getSlot0` for live tick reads; Uniscan for on-chain verification | All `contracts/script/` deploy scripts; `contracts/src/CadraHook.sol` |
 | **Filebase (IPFS)** | Vault metadata (name, description, strategy notes) stored and retrieved via Filebase-pinned IPFS CIDs | `web/src/` — vault creation flow and metadata fetch in `CadraContext.tsx` |
 | **Privy** | Wallet connection and authentication for the frontend | `web/src/` — `PrivyProvider` wrapping the Next.js app |

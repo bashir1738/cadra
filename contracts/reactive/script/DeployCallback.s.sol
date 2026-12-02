@@ -10,7 +10,7 @@ contract DeployCallback is Script {
     // These are the deployed Cadra contracts. The PoolManager address must never
     // be used as the callback sender.
     address constant CADRA_REACTIVE = 0xF937AEe2e988557bA3774a8a41Af349EF7112680;
-    address constant CADRA_HOOK = 0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0;
+    address constant CADRA_HOOK = 0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0;
 
     function run() external returns (address newCallback) {
         uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

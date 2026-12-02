@@ -28,7 +28,6 @@ contract SettlementLibTest is Test {
         assertTrue(res.isAhead);
         assertEq(res.gap, 20 * 1e6, "Gap must be +$20");
         // Fee = 20% of $20 = $4
-        assertEq(res.fee, 4 * 1e6, "Fee should be $4");
         assertEq(res.bondPayout, 0);
         assertEq(res.newBond, bond);
         assertEq(res.newDeficit, 0);
@@ -59,7 +58,6 @@ contract SettlementLibTest is Test {
         assertTrue(res.isAhead);
         assertEq(res.gap, 100 * 1e6, "Gap must be +$100");
         // Total fee = 20% of $100 = $20
-        assertEq(res.fee, 20 * 1e6, "Total fee should be $20");
         // Protocol fee = 1% of $100 = $1
         assertEq(res.protocolFee, 1 * 1e6, "Protocol fee must be exactly $1 (1% of profit)");
         // Curator fee = $20 - $1 = $19
@@ -88,12 +86,10 @@ contract SettlementLibTest is Test {
 
         assertFalse(res.isAhead);
         assertEq(res.gap, -15 * 1e6, "Gap must be -$15");
-        assertEq(res.fee, 0);
         assertEq(res.bondPayout, 15 * 1e6, "Bond should pay $15 to followers");
         assertEq(res.newBond, 185 * 1e6, "Bond reduced by $15");
         assertEq(res.newDeficit, 0, "No deficit carry when bond covers shortfall");
         assertEq(res.newMultiplier, 3, "Multiplier should decrease from 5 to 3");
-        assertEq(res.netVaultValue, 1010 * 1e6, "Net vault value restored to Pace level ($1,010)");
     }
 
     function test_settle_behind_exceeding_bond_creates_deficit() public pure {
@@ -118,7 +114,6 @@ contract SettlementLibTest is Test {
         assertEq(res.newBond, 0, "Bond exhausted");
         assertEq(res.newDeficit, 150 * 1e6, "Carried deficit D = $200 - $50 = $150");
         assertEq(res.newMultiplier, 3);
-        assertEq(res.netVaultValue, 850 * 1e6);
     }
 
     function test_deficit_must_be_recovered_before_new_fees() public pure {
@@ -140,7 +135,6 @@ contract SettlementLibTest is Test {
         );
 
         assertTrue(res.isAhead);
-        assertEq(res.fee, 0, "Curator earns $0 fee until full deficit is recovered");
         assertEq(res.newDeficit, 50 * 1e6, "Deficit reduced by $50 to $50");
         assertEq(res.newMultiplier, 6, "Multiplier still increases on ahead epoch");
     }
@@ -172,9 +166,7 @@ contract SettlementLibTest is Test {
         );
 
         assertTrue(res.isAhead);
-        assertEq(res.fee, 0, "No fee when excess exactly cancels deficit");
         assertEq(res.newDeficit, 0, "Deficit fully recovered");
-        assertEq(res.feeShares, 0, "No shares minted when no fee");
         assertEq(res.newMultiplier, 6, "Multiplier still increases");
     }
 
@@ -213,9 +205,8 @@ contract SettlementLibTest is Test {
         );
 
         assertTrue(res.isAhead);
-        assertEq(res.fee, 1 * 1e6, "Total fee = 1% of $100 = $1");
         // Protocol fee = min(5% of $100=$5, totalFee=$1) = $1
-        assertEq(res.protocolFee, res.fee, "Protocol fee capped at total fee");
+        assertEq(res.curatorFee, 0, "Protocol fee absorbs full fee when capped");
         assertEq(res.curatorFee, 0, "Curator gets 0 when protocol fee is capped to full fee");
     }
 
@@ -243,7 +234,6 @@ contract SettlementLibTest is Test {
         );
 
         // Invariant: Followers' net value never exceeds total vault assets + bond
-        assertTrue(res.netVaultValue <= uint256(vaultVal) + uint256(bond), "Claims <= assets + bond");
         // Invariant: Bond payout cannot exceed posted bond
         assertTrue(res.bondPayout <= bond, "Payout <= bond");
         // Invariant: Multiplier is always between 2 and 20

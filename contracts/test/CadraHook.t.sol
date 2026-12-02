@@ -839,4 +839,93 @@ contract CadraHookTest is Test, Deployers {
         uint256 balance = MockERC20(Currency.unwrap(currency1)).balanceOf(follower);
         assertTrue(balance > 0, "follower should receive token1 on withdrawal");
     }
+
+    // ==========================================
+    //       BOND UNIT MISMATCH REGRESSION
+    // ==========================================
+
+    /// @dev Regression test for the bond-unit mismatch fix in settle().
+    ///      Deploys a hook with bondToken = currency0 (token0), runs an epoch where
+    ///      the vault falls behind Pace, and asserts:
+    ///        1. Bond payout lands in vaultIdle0 (not idle1).
+    ///        2. v.bond decreases by exactly the idle0 increase.
+    ///      Prior to the fix, the bond comparison was done in mismatched units so the
+    ///      payout amount was wrong and the idle bucket was incorrect.
+    function test_settle_bond_in_token0_payout_lands_in_idle0() public {
+        // Deploy a fresh hook with bondToken = currency0
+        uint160 flags = uint160(Hooks.AFTER_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG);
+
+        bytes memory args0 = abi.encode(
+            manager, IERC20(Currency.unwrap(currency0)), EPOCH_LENGTH, TWAP_WINDOW, MAX_SPOT_DEVIATION, address(this)
+        );
+        (, bytes32 salt0) = HookMiner.find(address(this), flags, type(CadraHook).creationCode, args0);
+        CadraHook hook0 = new CadraHook{salt: salt0}(
+            manager, IERC20(Currency.unwrap(currency0)), EPOCH_LENGTH, TWAP_WINDOW, MAX_SPOT_DEVIATION, address(this)
+        );
+
+        (PoolKey memory key0,) = initPool(currency0, currency1, IHooks(address(hook0)), 3000, 60, SQRT_PRICE_1_1);
+
+        // Curator approves currency0 (the bond token) for the new hook; mint extra supply
+        MockERC20(Currency.unwrap(currency0)).mint(curator, 1000 ether);
+        vm.prank(curator);
+        MockERC20(Currency.unwrap(currency0)).approve(address(hook0), type(uint256).max);
+        // Follower approves currency1 for deposits
+        vm.prank(follower);
+        MockERC20(Currency.unwrap(currency1)).approve(address(hook0), type(uint256).max);
+
+        // 600 ether token0 bond → at 1:1 price, bondVal ≈ 600 token1 → capacity = 3000 ether token1
+        uint256 initBond = 100 ether;
+        vm.prank(curator);
+        uint256 vaultId = hook0.createVault(key0, 2000, defaultMandate, initBond);
+        vm.prank(curator);
+        hook0.postBond(vaultId, 500 ether); // total bond = 600 ether in currency0
+
+        // Follower deposits currency1
+        vm.prank(follower);
+        hook0.deposit(vaultId, 0, 2000 ether);
+
+        // --- Epoch 1 settlement (benchmark set, no perf evaluation) ---
+        vm.warp(hook0.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+        hook0.settle(vaultId);
+
+        uint256 bondAfterEpoch1 = hook0.getVault(vaultId).bond;
+
+        // Push sqrtPrice UP: sell token1 for token0 → price of token0 in token1 surges → paceVal rises
+        MockERC20(Currency.unwrap(currency1)).mint(address(this), 10_000 ether);
+        MockERC20(Currency.unwrap(currency1)).approve(address(swapRouter), type(uint256).max);
+        swapRouter.swap(
+            key0,
+            SwapParams({zeroForOne: false, amountSpecified: -1000 ether, sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1}),
+            PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false}),
+            ""
+        );
+
+        // Warp to epoch 2 end; TWAP catches up to the new high price → paceVal >> idle1 → behind
+        vm.warp(hook0.getVault(vaultId).epochStart + EPOCH_LENGTH + 1);
+
+        uint256 idle0Before = hook0.vaultIdle0(vaultId);
+        uint256 idle1Before = hook0.vaultIdle1(vaultId);
+
+        hook0.settle(vaultId);
+
+        uint256 bondAfterEpoch2 = hook0.getVault(vaultId).bond;
+        uint256 idle0After = hook0.vaultIdle0(vaultId);
+        uint256 idle1After = hook0.vaultIdle1(vaultId);
+
+        // Vault must have been behind Pace (bond decreases)
+        assertLt(bondAfterEpoch2, bondAfterEpoch1, "bond must decrease when behind Pace");
+
+        // Payout must land in idle0 (bondToken = currency0), NOT idle1
+        assertGt(idle0After, idle0Before, "bond payout must land in vaultIdle0 for token0 bond");
+
+        // idle1 must NOT receive the bond payout (it may change due to deposit processing, but
+        // the key invariant is that idle0 absorbed the shortfall compensation)
+        uint256 idle0Increase = idle0After - idle0Before;
+        uint256 bondDecrease = bondAfterEpoch1 - bondAfterEpoch2;
+        // Round-trip through two sqrt-price divisions can introduce at most 1 wei of rounding.
+        assertApproxEqAbs(idle0Increase, bondDecrease, 1, "idle0 increase must equal bond decrease (+/-1 wei rounding)");
+
+        // idle1 payout must be zero (no token1 bond payout)
+        assertEq(idle1After, idle1Before, "idle1 must not receive bond payout when bondToken=currency0");
+    }
 }

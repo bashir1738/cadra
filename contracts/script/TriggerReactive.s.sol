@@ -22,10 +22,10 @@ contract TriggerReactiveScript is Script {
     using PoolIdLibrary for PoolKey;
     using CurrencyLibrary for Currency;
 
-    address constant HOOK         = 0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0;
-    address constant POOL_MANAGER = 0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C;
-    address constant USDC         = 0x31d0220469e10c4E71834a79b1f276d740d3768F;
-    address constant WETH         = 0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6;
+    address constant HOOK         = 0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0;
+    address constant POOL_MANAGER = 0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005;
+    address constant USDC         = 0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5;
+    address constant WETH         = 0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560;
 
     function run() external {
         uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

@@ -94,12 +94,12 @@ pnpm run bots:sharp
 The web application interacts directly with deployed contracts on **Unichain Sepolia (Chain ID: 1301)**:
 
 - **Wired via Privy & Wagmi**: Supports MetaMask, Coinbase Wallet, Rainbow, and Privy embedded wallets.
-- **Hook Contract**: `0x6e00C53d3fc0a2b53B0FA6612303f7cE4B0BD0C0`
-- **Uniswap v4 PoolManager**: `0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C`
-- **Official Circle USDC (Token0 / BondToken)**: `0x31d0220469e10c4E71834a79b1f276d740d3768F`
-- **Mock WETH (Token1)**: `0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6`
-- **CadraCallback**: `0x2687c7c2EDC5401C515C7364AB506cA9ecE55fE8` (Unichain Sepolia)
-- **CadraReactive (Omni RSC)**: `0xf937aee2e988557ba3774a8a41af349ef7112680` (Reactive Lasna Omni 5318007)
+- **Hook Contract**: `0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0`
+- **Uniswap v4 PoolManager**: `0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005`
+- **Mock USDC (Token0 / BondToken)**: `0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5`
+- **Mock WETH (Token1)**: `0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560`
+- **CadraCallback**: `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc` (Unichain Sepolia)
+- **CadraReactive (Omni RSC)**: `0x41Cb68734009EA9d8147d7075BA2105D530249F6` (Reactive Lasna Omni 5318007)
 - **Reactive Callback Proxy**: `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4` (Unichain Sepolia)
 
 ### Key On-Chain Features:

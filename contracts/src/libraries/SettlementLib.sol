@@ -12,17 +12,15 @@ library SettlementLib {
 
     struct SettlementResult {
         bool isAhead;
-        uint256 fee;           // Total performance fee (token1)
         uint256 curatorFee;    // Curator portion of performance fee (token1)
         uint256 protocolFee;   // Protocol platform fee (token1)
         uint256 feeShares;     // Total fee shares minted
         uint256 curatorShares; // Fee shares minted to curator
         uint256 protocolShares;// Fee shares minted to protocol treasury
-        uint256 bondPayout;    // Payout from bond to followers (token1)
-        uint256 newBond;       // Updated bond balance
+        uint256 bondPayout;    // Payout from bond to followers (bondToken units)
+        uint256 newBond;       // Updated bond balance (bondToken units)
         uint256 newDeficit;    // Updated deficit carry D
         uint256 newMultiplier; // Updated capacity multiplier m
-        uint256 netVaultValue; // Vault value after fee / bond payout
         int256 gap;            // vaultValue - paceValue
     }
 
@@ -61,21 +59,19 @@ library SettlementLib {
             }
 
             // Total fee = perfFeeBps * eligibleExcess / 10000
-            res.fee = FullMath.mulDiv(eligibleExcess, perfFeeBps, BPS_DENOMINATOR);
+            uint256 fee = FullMath.mulDiv(eligibleExcess, perfFeeBps, BPS_DENOMINATOR);
 
             // Protocol platform fee = 1% of eligible excess (100 bps)
-            if (res.fee > 0 && protocolFeeBps > 0) {
+            if (fee > 0 && protocolFeeBps > 0) {
                 res.protocolFee = FullMath.mulDiv(eligibleExcess, protocolFeeBps, BPS_DENOMINATOR);
-                if (res.protocolFee > res.fee) {
-                    res.protocolFee = res.fee;
+                if (res.protocolFee > fee) {
+                    res.protocolFee = fee;
                 }
-                res.curatorFee = res.fee - res.protocolFee;
+                res.curatorFee = fee - res.protocolFee;
             } else {
-                res.protocolFee = 0;
-                res.curatorFee = res.fee;
+                res.curatorFee = fee;
             }
 
-            res.bondPayout = 0;
             res.newBond = currentBond;
 
             // Capacity multiplier increases by 1, up to MAX_MULTIPLIER (20)
@@ -85,16 +81,14 @@ library SettlementLib {
             }
 
             // Calculate fee shares: curator and protocol treasury receive shares representing fee value
-            res.netVaultValue = vaultValue;
-            if (res.fee > 0 && totalShares > 0 && vaultValue > res.fee) {
+            if (fee > 0 && totalShares > 0 && vaultValue > fee) {
                 // Total fee shares minted = (totalShares * fee) / (vaultValue - fee)
-                res.feeShares = FullMath.mulDiv(totalShares, res.fee, vaultValue - res.fee);
+                res.feeShares = FullMath.mulDiv(totalShares, fee, vaultValue - fee);
                 if (res.protocolFee > 0) {
-                    res.protocolShares = FullMath.mulDiv(res.feeShares, res.protocolFee, res.fee);
+                    res.protocolShares = FullMath.mulDiv(res.feeShares, res.protocolFee, fee);
                     res.curatorShares = res.feeShares - res.protocolShares;
                 } else {
                     res.curatorShares = res.feeShares;
-                    res.protocolShares = 0;
                 }
             }
         } else {
@@ -114,13 +108,6 @@ library SettlementLib {
                 res.newDeficit = currentDeficit + (shortfall - currentBond);
             }
 
-            res.fee = 0;
-            res.curatorFee = 0;
-            res.protocolFee = 0;
-            res.feeShares = 0;
-            res.curatorShares = 0;
-            res.protocolShares = 0;
-
             // Multiplier decreases by 2, down to MIN_MULTIPLIER (2)
             if (currentMultiplier <= MIN_MULTIPLIER + 2) {
                 res.newMultiplier = MIN_MULTIPLIER;
@@ -129,7 +116,6 @@ library SettlementLib {
             }
 
             // Payout is moved into the vault, raising its value to followers
-            res.netVaultValue = vaultValue + res.bondPayout;
         }
     }
 

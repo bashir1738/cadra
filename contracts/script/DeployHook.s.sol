@@ -24,9 +24,9 @@ contract DeployHookScript is Script {
     uint160 constant SQRT_PRICE_2500 = 3961408125713216879677197;
 
     // Official Circle testnet USDC on Unichain Sepolia
-    address constant EXISTING_USDC = 0x31d0220469e10c4E71834a79b1f276d740d3768F;
-    address constant EXISTING_WETH = 0xB4AB6C3Ae39df89bA203F01ef08e39775Fe1F0c6;
-    address constant EXISTING_MANAGER = 0x29f2b190eacD76F0cBEC50bA669aab7F4600da4C;
+    address constant EXISTING_USDC = 0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5;
+    address constant EXISTING_WETH = 0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560;
+    address constant EXISTING_MANAGER = 0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005;
     address constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
 
     function run() external returns (CadraHook hook, PoolKey memory key) {
