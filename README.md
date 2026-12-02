@@ -12,7 +12,7 @@
   <a href="https://unichain.org"><img src="https://img.shields.io/badge/Unichain-Sepolia%201301-black.svg" alt="Unichain Sepolia" /></a>
   <a href="https://reactive.network"><img src="https://img.shields.io/badge/Reactive-Network%20Lasna-black.svg" alt="Reactive Network" /></a>
   <a href="https://soliditylang.org/"><img src="https://img.shields.io/badge/Solidity-0.8.26-black.svg" alt="Solidity 0.8.26" /></a>
-  <a href="contracts/"><img src="https://img.shields.io/badge/Foundry-47%2F47%20Passing-black.svg" alt="Foundry Tests" /></a>
+  <a href="contracts/"><img src="https://img.shields.io/badge/Foundry-70%2F70%20Passing-black.svg" alt="Foundry Tests" /></a>
   <a href="web/"><img src="https://img.shields.io/badge/Frontend-Next.js%2016-black.svg" alt="Next.js 16" /></a>
 </p>
 

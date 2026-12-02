@@ -60,7 +60,7 @@
 ## 4. Test Suite & Verification Results
 
 * **Total Test Suites**: 6 suites (5 main, 1 reactive)
-* **Total Automated Tests**: **47 / 47 passing** (0 failures, 0 regressions)
+* **Total Automated Tests**: **70 / 70 passing** (0 failures, 0 regressions)
 * **Invariant Fuzzing Parameters**:
   * Runs: 16 runs $\times$ 32 depth = 512 stateful handler calls per execution.
   * Invariants Proven: Solvency idle backing, mandate confinement, multiplier clamping $[2, 20]$, and share conservation.
