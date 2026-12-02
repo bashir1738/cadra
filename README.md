@@ -104,6 +104,22 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
 
 ### Live On-Chain Vault State & Transactions
 
+**Current deployment (post bond-fix, 2 Dec 2026) — `CadraHook` `0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0`:**
+
+- **Vault Creations (`createVault`)**:
+  - [`0x21531a69ab8c893e5aad7128302796196cd10ed2bb9fe90e3f25ff7f42c10de6`](https://sepolia.uniscan.xyz/tx/0x21531a69ab8c893e5aad7128302796196cd10ed2bb9fe90e3f25ff7f42c10de6) — Block `69374458`
+  - [`0x7a2249e69716e6ff9cf2799b3f2e8a4b5915592508006d01f0a3e797f85f1a7d`](https://sepolia.uniscan.xyz/tx/0x7a2249e69716e6ff9cf2799b3f2e8a4b5915592508006d01f0a3e797f85f1a7d) — Block `69374525`
+  - [`0x8cce44ab659b4d116c3e9769be96f0b05c8c21b078d3c9ad747190765c68aa64`](https://sepolia.uniscan.xyz/tx/0x8cce44ab659b4d116c3e9769be96f0b05c8c21b078d3c9ad747190765c68aa64) — Block `69374821`
+- **Bond Deposits (`postBond`)**:
+  - [`0x3bc4d5d96f958bcdf3e4f7fd26210e16b626108bdc9ea8aa831a067148a56a79`](https://sepolia.uniscan.xyz/tx/0x3bc4d5d96f958bcdf3e4f7fd26210e16b626108bdc9ea8aa831a067148a56a79) — Block `69374868`
+  - [`0xe0e0e64a2fb1388ef00522754626d54e58d9fb9c23fc5f45fb5928b86ef7ded3`](https://sepolia.uniscan.xyz/tx/0xe0e0e64a2fb1388ef00522754626d54e58d9fb9c23fc5f45fb5928b86ef7ded3) — Block `69374926`
+  - [`0x25a085dca48f806ebc4ddf7af028d87d0814b6789dc02053b1ba13790100b71e`](https://sepolia.uniscan.xyz/tx/0x25a085dca48f806ebc4ddf7af028d87d0814b6789dc02053b1ba13790100b71e) — Block `69375026`
+  - [`0xf259654b05b9650cc37012a0554bd9e17532e673563d60c1e276c0e6198003c2`](https://sepolia.uniscan.xyz/tx/0xf259654b05b9650cc37012a0554bd9e17532e673563d60c1e276c0e6198003c2) — Block `69375064`
+  - [`0x79e4413726c641bc8cc0143ad530ad7bfbc4e3cf86b96aa11aa89645aacb8227`](https://sepolia.uniscan.xyz/tx/0x79e4413726c641bc8cc0143ad530ad7bfbc4e3cf86b96aa11aa89645aacb8227) — Block `69375104`
+  - [`0x45104c5132bca8f7488beb917375f350eed8888fe795112edfc07842ed8e5e7e`](https://sepolia.uniscan.xyz/tx/0x45104c5132bca8f7488beb917375f350eed8888fe795112edfc07842ed8e5e7e) — Block `69375239`
+
+**Historical (earlier deployment, pre bond-fix — retained for reference):**
+
 - **Vault #1 Initialization**:
   - **Transaction Hash**: [`0xc3d2eb5619198640bfd17ae25bb924d34f8ada1faba475336f7fcbb4c661f0fa`](https://sepolia.uniscan.xyz/tx/0xc3d2eb5619198640bfd17ae25bb924d34f8ada1faba475336f7fcbb4c661f0fa)
   - **Block**: `68352027`
