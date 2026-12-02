@@ -164,9 +164,9 @@ This division keeps funds and protocol rules on Uniswap v4 while allowing Reacti
 | **Curator** | The liquidity strategist who manages active concentrated ranges within the pool. Posts a USDC bond and publishes a mandate. Cannot withdraw follower funds. |
 | **Follower** | The depositor who supplies liquidity into a curator's vault and receives internal accounting shares. Pays a fee only when the curator beats the benchmark. |
 | **Vault** | One curator's pooled capital. All follower deposits sit in hook-owned liquidity, so every curator rebalance applies to all followers in one atomic transaction. |
-| **The Pace** | The on-chain benchmark: what the same initial capital would be worth right now in a plain full-range position in the same pool, fees included. |
+| **The Pace** | The on-chain benchmark: what the same initial capital would hold right now in a plain full-range position in the same pool, repriced at the current pool price (fees are excluded from the benchmark computation). |
 | **Mandate** | The enforceable rules published for a vault: allowed price band $[\text{minTick}, \text{maxTick}]$, max concentration per range, min range width, and max shortfall before parking. |
-| **Parking** | The automated circuit breaker. If a vault lags the Pace or leaves its band, funds are deployed 100% into the full-range Pace position until settlement. |
+| **Parking** | The automated circuit breaker. If a vault leaves its band AND its shortfall against the Pace exceeds the mandate's `maxShortfallBps` threshold, funds are deployed 100% into the full-range Pace position until settlement. |
 | **Epoch** | The settlement cycle: 1 hour on testnet demo (7 days in production). |
 | **Bond** | The curator's USDC collateral. Pays followers immediately if the vault finishes an epoch behind the Pace. |
 | **Capacity** | The maximum capital a curator may manage: $\text{Bond} \times m$. Multiplier $m$ scales with verified track record (from $2\times$ to $20\times$). |
@@ -183,7 +183,7 @@ The Next.js 16 web application is wired directly to the live Unichain Sepolia sm
   The application reads `nextVaultId`, `getVault(id)`, `getVaultPositions(id)`, `getVaultValue(id)`, `getPaceValue(id)`, and `vaultFollowerShares(id, userAddress)` directly from `CadraHook` via RPC (`https://sepolia.unichain.org`).
 - **Live Contract Execution**:
   Every button triggers real on-chain contract transactions with automated ERC-20 token approvals:
-  - **Vault Creation**: `CadraHook.createVault(poolKey, perfFeeBps, mandate)`
+  - **Vault Creation**: `CadraHook.createVault(poolKey, perfFeeBps, mandate, initialBond)`
   - **Bond Posting**: `USDC.approve(...)` + `CadraHook.postBond(vaultId, amount)`
   - **Follower Deposits**: `USDC.approve(...)` + `CadraHook.deposit(vaultId, amount0, 0)`
   - **Follower Withdrawals**: `CadraHook.requestWithdraw(vaultId, shares)`
@@ -270,7 +270,7 @@ Unichain Sepolia (1301)                             Reactive Lasna (5318007)
 cadra/
 ├── contracts/                   # Foundry Smart Contract Suite (Solidity 0.8.26)
 │   ├── src/                     # CadraHook.sol, PaceLib, SettlementLib, MandateLib
-│   ├── test/                    # 39 Unit, Invariant, and Fuzzing Tests (512 calls)
+│   ├── test/                    # 70 Unit, Invariant, and Fuzzing Tests (512 calls)
 │   ├── script/                  # Deploy.s.sol, SeedDemo.s.sol, deploy_all.sh
 │   ├── reactive/                # Reactive Network Subproject (Lasna 5318007)
 │   │   ├── src/                 # CadraReactive.sol, CadraCallback.sol
@@ -297,8 +297,8 @@ cadra/
 - [Node.js](https://nodejs.org/) (v20+ or v24)
 - [pnpm](https://pnpm.io/) (v10+)
 
-### 1. Smart Contract Verification (47 Tests)
-Run the core contracts test suite (39 tests):
+### 1. Smart Contract Verification (70 Tests)
+Run the core contracts test suite (70 tests):
 ```bash
 cd contracts
 forge test
@@ -346,10 +346,10 @@ A follower deposits USDC into a curator's vault and earns yield from the curator
 The bond is the curator's skin in the game. Each epoch, if the vault's value falls below the Pace benchmark, the bond covers the difference and pays it to followers. The deficit carries forward — the curator cannot reset it.
 
 **What is the Pace benchmark?**
-The Pace is what a passive full-range LP would be worth today — the vault's starting value repriced at the current pool price, plus all fees the pool earned since the epoch started. It is the minimum bar a curator must beat.
+The Pace is what a passive full-range LP would hold today — the vault's starting value repriced at the current pool price. It is the minimum bar a curator must beat.
 
 **What happens if a curator's vault leaves the mandate range?**
-The hook emits a `BandLeft` event. Reactive Network detects it cross-chain and delivers an `enforce()` callback within ~1 second — no keeper bot needed. If the vault is behind the Pace at that point, the curator is frozen and all funds are moved to a full-range safety position.
+The hook emits a `BandLeft` event. Reactive Network detects it cross-chain and delivers an `enforce()` callback within ~1 second — no keeper bot needed. If the vault's shortfall against the Pace exceeds the mandate's `maxShortfallBps` threshold, the curator is frozen and all funds are moved to a full-range safety position. If the shortfall is below the threshold, `enforce()` returns cleanly with no state change.
 
 **Is my deposit safe?**
 Deposits are protected by the curator's bond, the mandate (which prevents the curator from taking positions outside their declared range), and the TWAP-based anti-sandwich deposit locking. No custody risk — funds stay in the Uniswap v4 PoolManager at all times.
@@ -358,7 +358,7 @@ Deposits are protected by the curator's bond, the mandate (which prevents the cu
 USDC is the bond currency and the primary deposit token (token0 in the pool). Curators post USDC bonds before depositors can enter, and bond payouts to depositors are made in USDC.
 
 **How do I withdraw?**
-Queue a withdrawal from the follower dashboard. After the curator's next rebalance, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.
+Queue a withdrawal from the follower dashboard. At the next epoch settlement, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.
 
 **What does the Reactive contract do?**
 `CadraReactive.sol` lives on Reactive Lasna and watches Unichain Sepolia for two events: `BandLeft` (tick left the mandate range) and `EpochReady` (epoch is due for settlement). When either fires, Reactive automatically delivers `enforce()` or `settle()` to the hook on Unichain — no human trigger, no keeper bot.
@@ -367,7 +367,7 @@ Queue a withdrawal from the follower dashboard. After the curator's next rebalan
 A keeper bot must be running 24/7, funded for gas, and given a profit incentive to act. If it goes down, enforcement stops. Reactive Network is a chain — the subscription is on-chain and enforcement fires as reliably as a block confirmation. There is no single point of failure.
 
 **Does Cadra use any off-chain infrastructure?**
-No keepers, no bots, no relayers. Reactive Network provides autonomous cross-chain enforcement purely from on-chain event subscriptions. The only off-chain component is Filebase/IPFS for vault metadata (name, description, strategy notes).
+Band-breach enforcement (`BandLeft` → `enforce()`) is fully autonomous via Reactive Network — no keeper needed. Epoch settlement requires a permissionless `signalEpochReady(vaultId)` call to emit the `EpochReady` event that Reactive detects; anyone can call it, and `epochAlarm.ts` is provided as a convenience script. The only persistent off-chain component is Filebase/IPFS for vault metadata (name, description, strategy notes).
 
 **How much does the protocol charge?**
 Cadra takes 1% of the excess profit above Pace each epoch (`protocolFeeBps = 100`). Curators set their own performance fee up to a maximum of 30%. Nothing is charged when the vault does not beat the benchmark.

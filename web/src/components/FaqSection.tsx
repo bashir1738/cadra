@@ -21,11 +21,11 @@ const FAQS = [
   },
   {
     q: "What is the Pace benchmark?",
-    a: "The Pace is what a passive full-range LP would be worth today — the vault's starting value repriced at the current pool price, plus all fees the pool earned since the epoch started. It's the minimum bar a curator must beat.",
+    a: "The Pace is what a passive full-range LP would hold today — the vault's starting value repriced at the current pool price. It's the minimum bar a curator must beat.",
   },
   {
     q: "What happens if a curator's vault leaves the mandate range?",
-    a: "The hook emits a BandLeft event. Reactive Network detects it cross-chain and delivers an enforce() callback within ~1 second — no keeper bot needed. If the vault is behind the Pace at that point, the curator is frozen and all funds are moved to a full-range safety position.",
+    a: "The hook emits a BandLeft event. Reactive Network detects it cross-chain and delivers an enforce() callback within ~1 second — no keeper bot needed. If the vault's shortfall against the Pace exceeds the mandate's maxShortfallBps threshold, the curator is frozen and all funds are moved to a full-range safety position. If the shortfall is below the threshold, enforce() returns cleanly with no state change.",
   },
   {
     q: "Is my deposit safe?",
@@ -37,7 +37,7 @@ const FAQS = [
   },
   {
     q: "How do I withdraw?",
-    a: "Queue a withdrawal from the follower dashboard. After the curator's next rebalance, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.",
+    a: "Queue a withdrawal from the follower dashboard. At the next epoch settlement, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.",
   },
   {
     q: "What does the Reactive contract do?",
@@ -49,7 +49,7 @@ const FAQS = [
   },
   {
     q: "Does Cadra use any off-chain infrastructure?",
-    a: "No keepers, no bots, no relayers. Reactive Network provides autonomous cross-chain enforcement purely from on-chain event subscriptions. The only off-chain component is Filebase/IPFS for vault metadata (name, description, strategy notes).",
+    a: "Band-breach enforcement is fully autonomous via Reactive Network — no keeper needed. Epoch settlement requires a permissionless signalEpochReady() call that anyone can make; epochAlarm.ts is provided as a convenience script. The only persistent off-chain component is Filebase/IPFS for vault metadata.",
   },
 ];
 

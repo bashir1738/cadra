@@ -135,7 +135,7 @@ SYSTEM.requestCallbackV_1_0 → CadraCallback.enforce(vaultId)
          └──     NO  → returns false cleanly, no revert
 ```
 
-No keeper bot. No profit incentive. No single point of failure.
+No keeper bot for band enforcement. Epoch settlement requires a permissionless `signalEpochReady()` call (anyone can send it); `epochAlarm.ts` is a convenience script. No profit incentive. No single point of failure.
 
 ---
 
@@ -147,7 +147,7 @@ No keeper bot. No profit incentive. No single point of failure.
 
 | Event | Topic Hash | What it triggers |
 |---|---|---|
-| `BandLeft(uint256,int24)` | `0x6c356a69...` | `enforce(vaultId)` — freeze curator if vault is behind Pace |
+| `BandLeft(uint256,int24)` | `0x6c356a69...` | `enforce(vaultId)` — freeze curator if shortfall exceeds `maxShortfallBps` |
 | `EpochReady(uint256)` | (epoch signal) | `settle(vaultId)` — close the epoch and distribute results |
 
 **How it works step by step:**
