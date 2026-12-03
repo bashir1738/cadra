@@ -12,7 +12,7 @@
   <a href="https://unichain.org"><img src="https://img.shields.io/badge/Unichain-Sepolia%201301-black.svg" alt="Unichain Sepolia" /></a>
   <a href="https://reactive.network"><img src="https://img.shields.io/badge/Reactive-Network%20Lasna-black.svg" alt="Reactive Network" /></a>
   <a href="https://soliditylang.org/"><img src="https://img.shields.io/badge/Solidity-0.8.26-black.svg" alt="Solidity 0.8.26" /></a>
-  <a href="contracts/"><img src="https://img.shields.io/badge/Foundry-71%2F71%20Passing-black.svg" alt="Foundry Tests" /></a>
+  <a href="contracts/"><img src="https://img.shields.io/badge/Foundry-86%2F86%20Passing-black.svg" alt="Foundry Tests" /></a>
   <a href="web/"><img src="https://img.shields.io/badge/Frontend-Next.js%2016-black.svg" alt="Next.js 16" /></a>
 </p>
 
@@ -23,7 +23,30 @@
 
 ### Cadra
 
-Cadra lets users follow a curator who manages Uniswap v4 liquidity for them. Followers deposit USDC into a vault, the curator manages the liquidity within published rules, and fees are charged only when the vault beats a passive benchmark called the Pace. The curator also posts a USDC bond to help cover losses. Uniswap v4 holds and executes the liquidity; Reactive Network watches for rule breaches and sends the safety action back to the v4 hook.
+Cadra lets users follow a curator who manages Uniswap v4 liquidity. Followers deposit USDC, and fees are charged only when the vault beats the Pace, a passive full-range benchmark. The curator posts a USDC bond that pays followers when the vault finishes an epoch behind the Pace. Reactive Network is wired to enforce mandate breaches. End-to-end delivery of those callbacks is still being verified on testnet.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><strong>Vault Overview (Curator Studio)</strong></td>
+    <td align="center"><strong>Discover Curators</strong></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/vault-overview.png" alt="Vault Overview" /></td>
+    <td><img src="docs/screenshots/discover-curators.png" alt="Discover Curators" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Reactive Safety Feed</strong></td>
+    <td align="center"><strong>Curator Leaderboard</strong></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/reactive-safety-feed.png" alt="Reactive Safety Feed" /></td>
+    <td><img src="docs/screenshots/curator-leaderboard.png" alt="Curator Leaderboard" /></td>
+  </tr>
+</table>
 
 ---
 
@@ -145,17 +168,15 @@ Followers pay fees for market luck, and when a curator makes bad concentrated be
 1. **Honest Benchmark**: The Pace calculates exactly what followers' capital would have earned in a plain, full-range $(-\infty, +\infty)$ position in the same pool, including passive fee accrual.
 2. **True Outperformance Fees**: Curators earn performance fees **only on the surplus value above the Pace**. If they simply match or lag the passive benchmark, they earn \$0.
 3. **On-Chain Mandate Enforcement**: Curators publish immutable mandates (price corridors, minimum range widths, concentration limits). The hook **reverts any rebalancing transaction** that breaches these bounds.
-4. **Autonomous Cross-Chain Safety Loop**: Powered by Reactive Network, when pool spot price breaches a mandate band, `BandLeft` triggers cross-chain execution from Reactive Lasna to Unichain Sepolia via `CadraCallback`, automatically parking the vault into the full-range Pace without human keepers.
+4. **Reactive wiring for band breaches**: When pool price leaves a vault's mandate band, the hook emits `BandLeft`. `CadraReactive` on Reactive Lasna subscribes to that event and requests a callback to `CadraCallback` on Unichain Sepolia. The origin event and the read-only wiring are confirmed on-chain. End-to-end delivery is not yet verified (see Section 1).
 5. **Anti-Sandwich Share Locking**: Follower shares are locked at deposit time based on TWAP sqrt price (`depositWithSlippage`), preventing front-running and settle-time sandwich attacks.
 6. **Skin in the Game & Dynamic Capacity**: Curators post a USDC bond. If an epoch ends behind the Pace, the bond reimburses followers for the shortfall. A curator's capacity multiplier ($m \times \text{Bond}$) rises when they beat the Pace and drops when they fall behind.
 
-### Why Reactive Network is Essential (Autonomous Execution vs. Keepers)
+### Why Reactive Network instead of a keeper bot
 
-A natural question arises: *If `CadraHook.enforce()` is permissionless and callable by anyone, why is Reactive Network required?*
-
-1. **Zero Off-Chain Keeper Dependencies**: Traditional keeper networks (e.g., Gelato, Chainlink Automation, custom bots) require continuous off-chain infrastructure, RPC subscriptions, relayer key management, balance monitoring, and economic profit incentives (paying keepers extra bounty fees). If keeper servers stall, gas spikes, or bounty margins disappear, vaults remain unprotected.
-2. **Sub-Second Deterministic Latency**: Reactive Network operates with CometBFT consensus on Reactive Lasna (~0.7s–1.0s block times) with direct validator event ingestion. As soon as a toxic swap pushes price outside the curator's mandate band, Reactive processes `react()` and dispatches the callback proxy on Unichain Sepolia within ~1 second—preventing toxic orderflow from exploiting unhedged liquidity.
-3. **Guaranteed Execution without MEV Extortion**: Keepers only execute when profitable. In market crashes, keeper gas auctions can delay critical parking transactions by blocks or minutes. Reactive Network guarantees autonomous callback delivery directly through the protocol's system contract and authorized callback proxy (`0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4`).
+1. **No bot to run.** The subscription and callback are on-chain, so no off-chain service needs to stay online or be funded for gas.
+2. **Fast block times.** Lasna's block time is roughly 0.7–1.0 seconds. Delivery latency to Unichain has not been measured on this deployment.
+3. **Authenticated delivery.** Callbacks arrive only through Reactive's callback proxy and are checked against the pinned RSC address. Delivery on this deployment is not yet verified.
 
 ### How Uniswap v4 and Reactive Network Work Together
 
@@ -180,7 +201,7 @@ This division keeps funds and protocol rules on Uniswap v4 while allowing Reacti
 | **Curator** | The liquidity strategist who manages active concentrated ranges within the pool. Posts a USDC bond and publishes a mandate. Cannot withdraw follower funds. |
 | **Follower** | The depositor who supplies liquidity into a curator's vault and receives internal accounting shares. Pays a fee only when the curator beats the benchmark. |
 | **Vault** | One curator's pooled capital. All follower deposits sit in hook-owned liquidity, so every curator rebalance applies to all followers in one atomic transaction. |
-| **The Pace** | The on-chain benchmark: what the same initial capital would hold right now in a plain full-range position in the same pool, repriced at the current pool price (fees are excluded from the benchmark computation). |
+| **The Pace** | The on-chain benchmark: what the same initial capital would hold right now in a plain full-range position in the same pool, repriced at the current pool price, including fee growth since epoch start (see Section 5). |
 | **Mandate** | The enforceable rules published for a vault: allowed price band $[\text{minTick}, \text{maxTick}]$, max concentration per range, min range width, and max shortfall before parking. |
 | **Parking** | The automated circuit breaker. If a vault leaves its band AND its shortfall against the Pace exceeds the mandate's `maxShortfallBps` threshold, funds are deployed 100% into the full-range Pace position until settlement. |
 | **Epoch** | The settlement cycle: 1 hour on testnet demo (7 days in production). |
@@ -286,13 +307,13 @@ Unichain Sepolia (1301)                             Reactive Lasna (5318007)
 cadra/
 ├── contracts/                   # Foundry Smart Contract Suite (Solidity 0.8.26)
 │   ├── src/                     # CadraHook.sol, PaceLib, SettlementLib, MandateLib
-│   ├── test/                    # 70 Unit, Invariant, and Fuzzing Tests (512 calls)
+│   ├── test/                    # 71 Unit, Invariant, and Fuzzing Tests (512 calls)
 │   ├── script/                  # Deploy.s.sol, SeedDemo.s.sol, deploy_all.sh
 │   ├── reactive/                # Reactive Network Subproject (Lasna 5318007)
 │   │   ├── src/                 # CadraReactive.sol, CadraCallback.sol
-│   │   ├── test/                # 8 Reactive & Cross-Chain Integration Tests
+│   │   ├── test/                # 15 Reactive & Cross-Chain Integration Tests
 │   │   └── script/              # DeployReactive.s.sol
-│   ├── AUDIT.md                 # Formal Security & Threat Model Report
+│   ├── AUDIT.md                 # Internal security review and threat model. Not externally audited; testnet-only.
 │   ├── AUDIT_PACKAGE.md         # Audit Firm Engagement Scope (889 nSLOC)
 │   ├── MIGRATION.md             # Protocol Migration & Incident Runbook
 │   └── README.md                # Contracts documentation
@@ -313,7 +334,7 @@ cadra/
 - [Node.js](https://nodejs.org/) (v20+ or v24)
 - [pnpm](https://pnpm.io/) (v10+)
 
-### 1. Smart Contract Verification (71 Tests)
+### 1. Smart Contract Verification (86 Tests)
 Run the core contracts test suite (71 tests):
 ```bash
 cd contracts
@@ -325,7 +346,7 @@ Run the stateful invariant fuzzing suite (512 multi-actor calls):
 forge test --match-test invariant
 ```
 
-Run the Reactive cross-chain subproject suite (8 tests):
+Run the Reactive cross-chain subproject suite (15 tests):
 ```bash
 cd reactive
 forge test
@@ -365,7 +386,7 @@ The bond is the curator's skin in the game. Each epoch, if the vault's value fal
 The Pace is what a passive full-range LP would hold today — the vault's starting value repriced at the current pool price. It is the minimum bar a curator must beat.
 
 **What happens if a curator's vault leaves the mandate range?**
-The hook emits a `BandLeft` event. Reactive Network detects it cross-chain and delivers an `enforce()` callback within ~1 second — no keeper bot needed. If the vault's shortfall against the Pace exceeds the mandate's `maxShortfallBps` threshold, the curator is frozen and all funds are moved to a full-range safety position. If the shortfall is below the threshold, `enforce()` returns cleanly with no state change.
+The hook emits a `BandLeft` event. Reactive is designed to deliver an `enforce()` callback to the hook. If the vault's shortfall against the Pace exceeds the mandate's `maxShortfallBps`, the curator is frozen and funds move to the full-range Pace position. If the shortfall is below the threshold, `enforce()` returns with no state change. Live delivery is still being verified on Unichain Sepolia.
 
 **Is my deposit safe?**
 Deposits are protected by the curator's bond, the mandate (which prevents the curator from taking positions outside their declared range), and the TWAP-based anti-sandwich deposit locking. No custody risk — funds stay in the Uniswap v4 PoolManager at all times.
@@ -377,13 +398,13 @@ USDC is the bond currency and the primary deposit token (token0 in the pool). Cu
 Queue a withdrawal from the follower dashboard. At the next epoch settlement, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.
 
 **What does the Reactive contract do?**
-`CadraReactive.sol` lives on Reactive Lasna and watches Unichain Sepolia for two events: `BandLeft` (tick left the mandate range) and `EpochReady` (epoch is due for settlement). When either fires, Reactive automatically delivers `enforce()` or `settle()` to the hook on Unichain — no human trigger, no keeper bot.
+`CadraReactive.sol` lives on Reactive Lasna and watches Unichain Sepolia for two events: `BandLeft` (tick left the mandate range) and `EpochReady` (epoch is due for settlement). When either fires, Reactive is designed to deliver `enforce()` or `settle()` to the hook on Unichain — no human trigger, no keeper bot.
 
 **Why use Reactive Network instead of a keeper bot?**
 A keeper bot must be running 24/7, funded for gas, and given a profit incentive to act. If it goes down, enforcement stops. Reactive Network is a chain — the subscription is on-chain and enforcement fires as reliably as a block confirmation. There is no single point of failure.
 
 **Does Cadra use any off-chain infrastructure?**
-Band-breach enforcement (`BandLeft` → `enforce()`) is fully autonomous via Reactive Network — no keeper needed. Epoch settlement requires a permissionless `signalEpochReady(vaultId)` call to emit the `EpochReady` event that Reactive detects; anyone can call it, and `epochAlarm.ts` is provided as a convenience script. The only persistent off-chain component is Filebase/IPFS for vault metadata (name, description, strategy notes).
+Band-breach enforcement is designed to run through Reactive, with no keeper bot. Epoch settlement needs one call to `signalEpochReady(vaultId)`. Anyone can make that call, and `epochAlarm.ts` is a convenience script for it. Vault metadata is stored on Filebase/IPFS. The `web/bots/` directory contains test and demo tooling, not production dependencies.
 
 **How much does the protocol charge?**
 Cadra takes 1% of the excess profit above Pace each epoch (`protocolFeeBps = 100`). Curators set their own performance fee up to a maximum of 30%. Nothing is charged when the vault does not beat the benchmark.

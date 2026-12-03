@@ -7,7 +7,7 @@ This directory contains the automated test suites for Cadra, combining end-to-en
 ## Running the Tests
 
 ```bash
-# Run all 43 tests in this folder
+# Run all 71 tests in this folder
 forge test
 
 # Run stateful invariant fuzz tests (16 runs x 32 depth = 512 calls)
@@ -19,9 +19,9 @@ forge test -vvv
 
 ---
 
-## Test Suites (43 Passing Tests)
+## Test Suites (71 Passing Tests)
 
-### 1. `CadraHook.t.sol` (19 Tests)
+### 1. `CadraHook.t.sol` (37 Tests)
 Validates core hook workflows and lifecycle execution:
 * `test_createVault_and_postBond`: Vault initialization, bond deposits, and capacity multiplier scaling.
 * `test_proposeMandate_applies_only_at_settlement`: Propose mandate activates strictly at upcoming epoch boundaries.
@@ -50,7 +50,7 @@ Stateful invariant fuzzing running through `CadraHandler` across 512 random acti
 * `invariant_multiplierBounds`: Capacity multipliers strictly clamp within $[2, 20]$.
 * `invariant_sharesAccounting`: Total vault shares strictly equal sum of follower and curator balances.
 
-### 3. `SettlementLib.t.sol` (7 Tests)
+### 3. `SettlementLib.t.sol` (10 Tests)
 Validates asymmetric settlement and follower protection:
 * `test_settle_ahead_no_prior_deficit`: Outperformance fee calculation.
 * `test_settle_ahead_with_one_percent_protocol_fee`: Outperformance fee split at a 1% protocol fee.
@@ -58,9 +58,20 @@ Validates asymmetric settlement and follower protection:
 * `test_settle_behind_exceeding_bond_creates_deficit`: Uncovered shortfall forms carried deficit.
 * `test_deficit_must_be_recovered_before_new_fees`: Curators cannot earn fees while deficit carry remains.
 * `test_multiplier_bounds`: Multipliers clamp within $[2, 20]$.
+* `test_ahead_excess_exactly_equals_deficit_no_fee`: No fee when outperformance exactly cancels the deficit carry.
+* `test_behind_shortfall_exceeds_bond_deficit_carries`: Uncovered shortfall beyond the bond carries into the next epoch.
+* `test_protocol_fee_capped_at_total_fee`: Protocol fee cannot exceed total curator fee earned.
 * `testFuzz_invariant_follower_protection`: Invariant test proving follower net value $\ge$ Pace value (capped by bond).
 
-### 4. `PaceLib.t.sol` (5 Tests)
+### 4. `TwapOracle.t.sol` (7 Tests)
+Validates the circular ring buffer recording TWAP ticks:
+* `test_single_observation_returns_current_tick`: Single observation returns the current tick.
+* `test_ring_buffer_wraps_at_256`: Buffer correctly wraps at the 256-slot boundary.
+* `test_same_block_write_is_noop`: Duplicate writes within the same block are ignored.
+* `test_twap_averages_two_ticks`: Two-tick TWAP is correctly weighted by time.
+* `test_twap_weighted_average`: Weighted TWAP calculation across multiple observations.
+
+### 5. `PaceLib.t.sol` (5 Tests)
 Validates mathematical benchmark derivations:
 * `test_computePaceLiquidity_basic`: Initial benchmark liquidity calculation.
 * `test_paceValue_increases_with_price`: Price appreciation tracking.
@@ -68,9 +79,9 @@ Validates mathematical benchmark derivations:
 * `testFuzz_computePaceLiquidity_and_InitialValue`: Fuzz testing initial valuation.
 * `testFuzz_referenceModelComparison`: Fuzz comparison against an independent reference model.
 
-### 5. `MandateLib.t.sol` (10 Tests)
+### 6. `MandateLib.t.sol` (10 Tests)
 Validates constraint checks:
 * Verifies mandate boundaries, tick alignments, minimum range widths, and maximum concentration caps.
 
-### 6. `FeeComparison.t.sol` (1 Test)
+### 7. `FeeComparison.t.sol` (1 Test)
 Logs a fee-comparison table between Cadra and a standard vault for documentation.
