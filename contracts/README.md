@@ -189,16 +189,11 @@ Slither has not been run on this deployment. Results are not included.
 
 ## 5. Partner Integrations
 
-The following partner technologies are integrated into Cadra. Each entry states what is used and exactly where it appears in the code.
-
 | Partner | What is used | Where in code |
 | :--- | :--- | :--- |
-| **Uniswap v4** | `BaseHook`, `IUnlockCallback`, `PoolManager`, flash accounting (`sync` / `settle`), `afterSwap` / `beforeSwap` hooks, `PoolKey`, `StateLibrary`, `TickMath`, `LiquidityAmounts` | `contracts/src/CadraHook.sol` (entire file); `contracts/src/libraries/PaceLib.sol`; `contracts/src/libraries/LiquidityAmounts.sol` |
-| **Reactive Network** | `AbstractReactive`, `ISystemContract`, `SYSTEM.subscribe`, `SYSTEM.unsubscribe`, `SYSTEM.requestCallbackV_1_0` — cross-chain event subscription from Lasna (5318007) watching Unichain Sepolia (1301); `enforce()` and `settle()` callbacks designed to deliver without a keeper bot | `contracts/reactive/src/CadraReactive.sol` (full integration); `contracts/reactive/src/CadraCallback.sol` (callback receiver) |
-| **Circle USDC** *(production target)* | A `MockERC20` token (`0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5`) is used in place of Circle's native USDC on Unichain Sepolia. It serves as `token0` and as the bond currency — the same contract interfaces apply. Circle's official Unichain Sepolia USDC faucet is capped at **20 USDC per request**, which is insufficient for meaningful bond amounts and follower deposits during hackathon testing. The mock token's built-in `mint()` lets the in-app faucet dispense **10,000 tokens per click**, making the full bond-and-deposit lifecycle testable. Full integration with Circle's production USDC (the official Unichain Mainnet or cross-chain CCTP contract) is planned for mainnet deployment. The bond denomination and payout logic in `CadraHook` are identical regardless of which USDC contract is used. | `contracts/src/CadraHook.sol` — `createVault`, `settle`, `_settleSingleDelta`; bond denomination in `contracts/src/types/Vault.sol`; `contracts/src/mocks/MockERC20.sol` |
+| **Reactive Network** | `AbstractReactive`, `ISystemContract`, `SYSTEM.subscribe`, `SYSTEM.unsubscribe`, `SYSTEM.requestCallbackV_1_0` — cross-chain event subscription from Lasna (5318007) watching Unichain Sepolia (1301); `enforce()` and `settle()` callbacks designed to deliver without a keeper bot | `contracts/reactive/src/CadraReactive.sol`; `contracts/reactive/src/CadraCallback.sol` |
 | **Unichain Sepolia** | Deployment target (chain ID 1301); `StateLibrary.getSlot0` for live tick reads; Uniscan for on-chain verification | All `contracts/script/` deploy scripts; `contracts/src/CadraHook.sol` |
-| **Filebase (IPFS)** | Vault metadata (name, description, strategy notes) stored and retrieved via Filebase-pinned IPFS CIDs | `web/src/` — vault creation flow and metadata fetch in `CadraContext.tsx` |
-| **Privy** | Wallet connection and authentication for the frontend | `web/src/` — `PrivyProvider` wrapping the Next.js app |
+| **Circle USDC** *(production target)* | Bond and settlement logic is denominated in USDC. A `MockERC20` is used on testnet because Circle's Unichain Sepolia faucet caps at 20 USDC per request. The hook's bond and payout code is token-agnostic and will work with Circle's production USDC on mainnet. | `contracts/src/CadraHook.sol` — `createVault`, `settle`; `contracts/src/types/Vault.sol` |
 
 ---
 
