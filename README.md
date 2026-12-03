@@ -66,6 +66,8 @@ Cadra contracts are deployed and verified live across **Unichain Sepolia (1301)*
 | **Reactive Omni System Contract** | Reactive Lasna Omni (5318007) | `0x8888888888888888888888888888888888888888` | [View on Reactscan](https://lasna.reactscan.net/address/0x8888888888888888888888888888888888888888) |
 
 > Read-only checks confirm that the Reactive contract subscribes to the current hook and has this callback recipient configured; the callback's immutable hook also matches. A live `BandLeft` emission from the current hook is confirmed on-chain (see below); delivery of that event to `CadraReactive.react()` and the return callback into `CadraCallback.enforce()` have not yet been observed, so the full loop is not verified end-to-end.
+>
+> **Note on Mock USDC**: The deployed token is a `MockERC20`, not Circle's native USDC. Circle's Unichain Sepolia faucet caps dispenses at 20 USDC per request — insufficient for bond amounts and deposits at testnet scale. The mock token allows the in-app faucet to mint 10,000 USDC per click. Circle USDC integration is planned for mainnet. See the [FAQ](#9-faq) for details.
 
 ### Reactive Omni Architecture & Verification
 
@@ -393,6 +395,9 @@ Deposits are protected by the curator's bond, the mandate (which prevents the cu
 
 **What is USDC used for?**
 USDC is the bond currency and the primary deposit token (token0 in the pool). Curators post USDC bonds before depositors can enter, and bond payouts to depositors are made in USDC.
+
+**Why is Mock USDC used instead of Circle USDC?**
+Circle's official Unichain Sepolia faucet is capped at **20 USDC per request**. That ceiling is too low for real bond amounts and follower deposits during hackathon testing — a typical demo bond alone requires hundreds of USDC. A `MockERC20` (`0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5`) is used instead; it exposes a public `mint()` function so the in-app **"Faucet +10k USDC"** button can dispense 10,000 tokens per click. Full integration with Circle's production USDC (via CCTP and the official Unichain Mainnet contract) is planned for the mainnet deployment. The hook's bond and settlement logic is token-agnostic — switching to Circle USDC requires only a contract address change at deploy time.
 
 **How do I withdraw?**
 Queue a withdrawal from the follower dashboard. At the next epoch settlement, your pro-rata share of both token0 (USDC) and token1 is released from idle balances.

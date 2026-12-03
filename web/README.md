@@ -64,7 +64,7 @@ An interactive sandbox designed for judges and users to test Cadra's unique mech
 The header includes a built-in role switcher allowing instant testing across different perspectives:
 - **Follower (Alice)** (`0x71C...4391`): Experiences portfolio tracking, protection guarantees, and queued deposits/exits.
 - **Aura Capital (Tight Curator)** (`0x709...79C8`): High-performing active curator (11× multiplier, \$110,000 capacity).
-- **Vortex Alpha (Reckless Curator)** (`0x15d...6A65`): Demonstrates the mandate rejection rules and the keeper parking safety net.
+- **Vortex Alpha (Reckless Curator)** (`0x15d...6A65`): Demonstrates the mandate rejection rules and the Reactive enforcement parking path.
 
 ---
 
@@ -96,7 +96,7 @@ The web application interacts directly with deployed contracts on **Unichain Sep
 - **Wired via Privy & Wagmi**: Supports MetaMask, Coinbase Wallet, Rainbow, and Privy embedded wallets.
 - **Hook Contract**: `0x2Ef54A1fAB87Cbe2e61ed3368AFaC052587950c0`
 - **Uniswap v4 PoolManager**: `0x15D9BE392aF048F47aD6bf49dF0bC4E7962E1005`
-- **Mock USDC (Token0 / BondToken)**: `0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5`
+- **Mock USDC (Token0 / BondToken)**: `0xa44ea7Df0E6b947e9ad2035fD2Dbf4628BbB02C5` *(MockERC20 — Circle USDC integration planned for mainnet; Circle's testnet faucet is capped at 20 USDC per request, so a mintable mock is used to enable realistic bond and deposit amounts)*
 - **Mock WETH (Token1)**: `0xd12830e8F2ea28D3A9a2EFdc2041eF3a80F28560`
 - **CadraCallback**: `0x51f8fa80DB0303f89C70c64B6d8ceC28815F6dAc` (Unichain Sepolia)
 - **CadraReactive (Omni RSC)**: `0x41Cb68734009EA9d8147d7075BA2105D530249F6` (Reactive Lasna Omni 5318007)
@@ -109,7 +109,7 @@ The web application interacts directly with deployed contracts on **Unichain Sep
 - **Follower Deposits & Withdrawals**: Full pro-rata liquidity accounting with automatic token approvals and anti-sandwich share locking.
 - **Range Rebalancer**: Atomic rebalancing with tick-spacing alignment (`tickSpacing = 60`).
 - **Landing Page Direct Routing**: Connecting any wallet on the landing page immediately redirects to the active dashboard.
-- **1-Click Testnet Faucet**: A built-in header button allowing connected wallets to mint 10,000 mock USDC on Unichain Sepolia with 1 click.
+- **1-Click Testnet Faucet**: A built-in header button allowing connected wallets to mint 10,000 mock USDC on Unichain Sepolia with 1 click. Circle's official Unichain Sepolia faucet is limited to 20 USDC per request — not enough for bonds and deposits — so the app uses a `MockERC20` with an open `mint()` instead. Circle USDC is the target for mainnet.
 
 ---
 

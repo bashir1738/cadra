@@ -8,7 +8,7 @@ This directory contains the production smart contracts, mathematical benchmark l
 
 ### `CadraHook.sol`
 The core Uniswap v4 hook implementing `BaseHook` and `IUnlockCallback`.
-* **Runtime Size**: **23,476 Bytes** (1,100 B headroom under EIP-170).
+* **Runtime Size**: **24,553 Bytes** (23 B headroom under EIP-170's 24,576 B limit).
 * **Mined Hook Flags**:
   * `AFTER_INITIALIZE_FLAG` (`1 << 12`): Initializes pool state and TwapOracle circular buffer.
   * `BEFORE_SWAP_FLAG` (`1 << 7`): Records block tick observation once per block into the TWAP buffer.
